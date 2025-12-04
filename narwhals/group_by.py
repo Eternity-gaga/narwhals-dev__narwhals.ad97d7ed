@@ -15,10 +15,11 @@ if TYPE_CHECKING:
 
 
 class GroupBy:
-    def __init__(self, df: DataFrame, *keys: str | Iterable[str]) -> None:
+    def __init__(self, df: DataFrame, *keys: (str | Iterable[str])) ->None:
+        """TODO: Implement this function"""
         self._df = df
-        self._keys = flatten(keys)
-        self._grouped = self._df._dataframe.group_by(self._keys)
+        self._keys = keys
+        self._grouped = self._df._dataframe.group_by(*self._keys)
 
     def agg(
         self, *aggs: IntoExpr | Iterable[IntoExpr], **named_aggs: IntoExpr
