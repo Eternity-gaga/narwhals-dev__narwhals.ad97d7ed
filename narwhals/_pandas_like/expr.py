@@ -98,7 +98,8 @@ class PandasExpr:
     def __or__(self, other: PandasExpr | bool | Any) -> Self:
         return reuse_series_implementation(self, "__or__", other=other)
 
-    def __ror__(self, other: Any) -> Self:
+    def __ror__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ror__", other=other)
 
     def __add__(self, other: PandasExpr | Any) -> Self:
@@ -122,7 +123,8 @@ class PandasExpr:
     def __truediv__(self, other: PandasExpr | Any) -> Self:
         return reuse_series_implementation(self, "__truediv__", other=other)
 
-    def __rtruediv__(self, other: Any) -> Self:
+    def __rtruediv__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
     def __floordiv__(self, other: PandasExpr | Any) -> Self:
