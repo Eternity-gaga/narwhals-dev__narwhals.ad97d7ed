@@ -122,7 +122,8 @@ class PandasExpr:
     def __truediv__(self, other: PandasExpr | Any) -> Self:
         return reuse_series_implementation(self, "__truediv__", other=other)
 
-    def __rtruediv__(self, other: Any) -> Self:
+    def __rtruediv__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
     def __floordiv__(self, other: PandasExpr | Any) -> Self:
@@ -260,7 +261,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -309,7 +310,8 @@ class PandasExprStringNamespace:
             suffix,
         )
 
-    def head(self, n: int = 5) -> PandasExpr:
+    def head(self, n: int=5) ->PandasExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
