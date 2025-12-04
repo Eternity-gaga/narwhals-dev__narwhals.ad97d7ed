@@ -462,12 +462,9 @@ class PandasSeries:
     def value_counts(self: Self, *, sort: bool = False, parallel: bool = False) -> Any:
         """Parallel is unused, exists for compatibility"""
         from narwhals._pandas_like.dataframe import PandasDataFrame
-
-        name_ = "index" if self._series.name is None else self._series.name
         val_count = self._series.value_counts(dropna=False, sort=False).reset_index()
-        val_count.columns = [name_, "count"]
         if sort:
-            val_count = val_count.sort_values(name_)
+            pass
 
         return PandasDataFrame(
             val_count,
