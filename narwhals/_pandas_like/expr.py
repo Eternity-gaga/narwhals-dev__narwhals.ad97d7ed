@@ -98,7 +98,8 @@ class PandasExpr:
     def __or__(self, other: PandasExpr | bool | Any) -> Self:
         return reuse_series_implementation(self, "__or__", other=other)
 
-    def __ror__(self, other: Any) -> Self:
+    def __ror__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ror__", other=other)
 
     def __add__(self, other: PandasExpr | Any) -> Self:
@@ -302,6 +303,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
@@ -331,52 +333,106 @@ class PandasExprDateTimeNamespace:
         self._expr = expr
 
     def year(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "year")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "year",
+        )
 
     def month(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "month")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "month",
+        )
 
     def day(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "day")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "day",
+        )
 
     def hour(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "hour")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "hour",
+        )
 
     def minute(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "minute")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "minute",
+        )
 
     def second(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "second")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "second",
+        )
 
     def millisecond(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "millisecond")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "millisecond",
+        )
 
     def microsecond(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "microsecond")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "microsecond",
+        )
 
     def nanosecond(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "nanosecond")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "nanosecond",
+        )
 
     def ordinal_day(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "ordinal_day")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "ordinal_day",
+        )
 
     def total_minutes(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "total_minutes")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "total_minutes",
+        )
 
     def total_seconds(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
+        return reuse_series_namespace_implementation(
+            self._expr,
+            "dt",
+            "total_seconds",
+        )
 
     def total_milliseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_milliseconds"
+            self._expr,
+            "dt",
+            "total_milliseconds",
         )
 
     def total_microseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_microseconds"
+            self._expr,
+            "dt",
+            "total_microseconds",
         )
 
     def total_nanoseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_nanoseconds"
+            self._expr,
+            "dt",
+            "total_nanoseconds",
         )
