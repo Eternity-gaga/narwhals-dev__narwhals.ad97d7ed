@@ -1483,9 +1483,51 @@ class ExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> Expr:
-        return self._expr.__class__(
-            lambda plx: self._expr._call(plx).str.ends_with(suffix)
-        )
+        """
+        Check if string values end with a suffix.
+
+        Arguments:
+            suffix: Suffix to check for.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> data = {'words': ['apple', 'banana', 'pear', 'orange']}
+            >>> df_pd = pd.DataFrame(data)
+            >>> df_pl = pl.DataFrame(data)
+
+            We define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.with_columns(
+            ...         ends_with_e = nw.col('words').str.ends_with('e')
+            ...     )
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               words  ends_with_e
+            0  apple         True
+            1 banana        False
+            2   pear         True
+            3 orange         True
+            >>> func(df_pl)
+            shape: (4, 2)
+            ┌────────┬─────────────┐
+            │ words  ┆ ends_with_e │
+            │ ---    ┆ ---         │
+            │ str    ┆ bool        │
+            ╞════════╪═════════════╡
+            │ apple  ┆ true        │
+            │ banana ┆ false       │
+            │ pear   ┆ true        │
+            │ orange ┆ true        │
+            └────────┴─────────────┘
+        """
+        return self._expr.__class__(lambda plx: self._expr._call(plx).str.ends_with(suffix))
 
     def head(self, n: int = 5) -> Expr:
         """
