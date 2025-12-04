@@ -265,7 +265,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rtruediv__(other), ser.name))
 
-    def __floordiv__(self, other: Any) -> PandasSeries:
+    def __floordiv__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__floordiv__(other), ser.name))
