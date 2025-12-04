@@ -208,6 +208,15 @@ class Expr:
         )
 
     def __ge__(self, other: Any) -> Expr:
+        """
+        Compare if this expression is greater than or equal to another expression.
+
+        Arguments:
+            other: The other expression or value to compare with.
+
+        Returns:
+            A new expression representing the comparison.
+        """
         return self.__class__(
             lambda plx: self._call(plx).__ge__(extract_native(plx, other))
         )
