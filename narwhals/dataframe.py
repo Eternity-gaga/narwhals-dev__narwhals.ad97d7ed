@@ -2392,15 +2392,9 @@ class LazyFrame(BaseFrame):
         """
         return super().sort(by, *more_by, descending=descending)
 
-    def join(
-        self,
-        other: Self,
-        *,
-        how: Literal["inner"] = "inner",
-        left_on: str | list[str],
-        right_on: str | list[str],
-    ) -> Self:
-        r"""
+    def join(self, other: Self, *, how: Literal['inner']='inner', left_on: (str |
+        list[str]), right_on: (str | list[str])) ->Self:
+        """
         Add a join operation to the Logical Plan.
 
         Arguments:
@@ -2454,4 +2448,14 @@ class LazyFrame(BaseFrame):
             │ 2   ┆ 7.0 ┆ b   ┆ y     │
             └─────┴─────┴─────┴───────┘
         """
-        return super().join(other, how=how, left_on=left_on, right_on=right_on)
+        if how != "inner":
+            raise NotImplementedError("Only inner joins are supported for now")
+        validate_same_library([self, other])
+        return self._from_dataframe(
+            self._dataframe.join(
+                self._extract_native(other),
+                how=how,
+                left_on=left_on,
+                right_on=right_on,
+            )
+        )
