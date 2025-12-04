@@ -416,7 +416,6 @@ def translate_dtype(dtype: Any) -> DType:
 
 def get_dtype_backend(dtype: Any, implementation: str) -> str:
     if implementation == "pandas":
-        pd = get_pandas()
         if hasattr(pd, "ArrowDtype") and isinstance(dtype, pd.ArrowDtype):
             return "pyarrow-nullable"
 
