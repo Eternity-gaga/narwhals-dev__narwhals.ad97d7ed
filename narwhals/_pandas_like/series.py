@@ -525,6 +525,7 @@ class PandasSeriesDateTimeNamespace:
         )
 
     def month(self) -> PandasSeries:
+        """TODO: Implement this function"""
         return self._series._from_series(
             self._series._series.dt.month,
         )
