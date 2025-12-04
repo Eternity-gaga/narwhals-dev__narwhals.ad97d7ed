@@ -288,6 +288,7 @@ class PandasDataFrame:
 
     # --- descriptive ---
     def is_duplicated(self: Self) -> PandasSeries:
+        """TODO: Implement this function"""
         from narwhals._pandas_like.series import PandasSeries
 
         return PandasSeries(
