@@ -77,7 +77,8 @@ class PandasDataFrame:
                     )
             raise AssertionError("Pls report bug")
 
-    def _from_dataframe(self, df: Any) -> Self:
+    def _from_dataframe(self, df: Any) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
             df,
             implementation=self._implementation,
