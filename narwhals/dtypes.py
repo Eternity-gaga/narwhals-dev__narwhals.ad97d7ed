@@ -147,5 +147,4 @@ def to_narwhals_dtype(dtype: Any, *, is_polars: bool) -> DType:
         return Categorical()
     if dtype == pl.Datetime:
         return Datetime()
-    msg = f"Unexpected dtype, got: {type(dtype)}"  # pragma: no cover
     raise AssertionError(msg)
