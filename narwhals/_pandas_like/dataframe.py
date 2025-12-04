@@ -31,139 +31,26 @@ if TYPE_CHECKING:
 
 
 class PandasDataFrame:
-    # --- not in the spec ---
-    def __init__(
-        self,
-        dataframe: Any,
-        *,
-        implementation: str,
-    ) -> None:
-        self._validate_columns(dataframe.columns)
-        self._dataframe = dataframe
-        self._implementation = implementation
 
-    def __narwhals_dataframe__(self) -> Self:
-        return self
-
-    def __narwhals_lazyframe__(self) -> Self:
-        return self
-
-    def __narwhals_namespace__(self) -> PandasNamespace:
-        from narwhals._pandas_like.namespace import PandasNamespace
-
-        return PandasNamespace(self._implementation)
-
-    def __native_namespace__(self) -> Any:
-        if self._implementation == "pandas":
-            return get_pandas()
-        if self._implementation == "modin":  # pragma: no cover
-            return get_modin()
-        if self._implementation == "cudf":  # pragma: no cover
-            return get_cudf()
-        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
-        raise AssertionError(msg)
-
-    def __len__(self) -> int:
-        return len(self._dataframe)
-
-    def _validate_columns(self, columns: Sequence[str]) -> None:
-        if len(columns) != len(set(columns)):
-            counter = collections.Counter(columns)
-            for col, count in counter.items():
-                if count > 1:
-                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
-                    raise ValueError(
-                        msg,
-                    )
-            raise AssertionError("Pls report bug")
-
-    def _from_dataframe(self, df: Any) -> Self:
-        return self.__class__(
-            df,
-            implementation=self._implementation,
-        )
-
-    @overload
-    def __getitem__(self, item: str) -> PandasSeries: ...
-
-    @overload
-    def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
-
-    def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
-        if isinstance(item, str):
-            from narwhals._pandas_like.series import PandasSeries
-
-            return PandasSeries(
-                self._dataframe.loc[:, item],
-                implementation=self._implementation,
-            )
-
-        elif isinstance(item, (range, slice)):
-            from narwhals._pandas_like.dataframe import PandasDataFrame
-
-            return PandasDataFrame(
-                self._dataframe.iloc[item], implementation=self._implementation
-            )
-
-        else:  # pragma: no cover
-            msg = f"Expected str, range or slice, got: {type(item)}"
-            raise TypeError(msg)
+    @property
+    def shape(self) -> tuple[int, int]:
+        return self._dataframe.shape  # type: ignore[no-any-return]
 
     # --- properties ---
     @property
     def columns(self) -> list[str]:
         return self._dataframe.columns.tolist()  # type: ignore[no-any-return]
 
-    @property
-    def schema(self) -> dict[str, DType]:
-        return {
-            col: translate_dtype(dtype) for col, dtype in self._dataframe.dtypes.items()
-        }
+    def is_unique(self: Self) -> PandasSeries:
+        from narwhals._pandas_like.series import PandasSeries
 
-    # --- reshape ---
-    def select(
-        self,
-        *exprs: IntoPandasExpr | Iterable[IntoPandasExpr],
-        **named_exprs: IntoPandasExpr,
-    ) -> Self:
-        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
-        if not new_series:
-            # return empty dataframe, like Polars does
-            return self._from_dataframe(self._dataframe.__class__())
-        new_series = validate_indices(new_series)
-        df = horizontal_concat(
-            new_series,
+        return PandasSeries(
+            ~self._dataframe.duplicated(keep=False),
             implementation=self._implementation,
         )
-        return self._from_dataframe(df)
 
-    def drop_nulls(self) -> Self:
-        return self._from_dataframe(self._dataframe.dropna(axis=0))
-
-    def with_row_index(self, name: str) -> Self:
-        row_index = create_native_series(
-            range(len(self._dataframe)),
-            index=self._dataframe.index,
-            implementation=self._implementation,
-        ).alias(name)
-        return self._from_dataframe(
-            horizontal_concat(
-                [row_index._series, self._dataframe], implementation=self._implementation
-            )
-        )
-
-    def filter(
-        self,
-        *predicates: IntoPandasExpr | Iterable[IntoPandasExpr],
-    ) -> Self:
-        from narwhals._pandas_like.namespace import PandasNamespace
-
-        plx = PandasNamespace(self._implementation)
-        expr = plx.all_horizontal(*predicates)
-        # Safety: all_horizontal's expression only returns a single column.
-        mask = expr._call(self)[0]
-        _mask = validate_dataframe_comparand(self._dataframe.index, mask)
-        return self._from_dataframe(self._dataframe.loc[_mask])
+    @overload
+    def __getitem__(self, item: str) -> PandasSeries: ...
 
     def with_columns(
         self,
@@ -178,12 +65,6 @@ class PandasDataFrame:
             }
         )
         return self._from_dataframe(df)
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        return self._from_dataframe(self._dataframe.rename(columns=mapping))
-
-    def drop(self, columns: str | Iterable[str]) -> Self:
-        return self._from_dataframe(self._dataframe.drop(columns=flatten(columns)))
 
     # --- transform ---
     def sort(
@@ -200,20 +81,14 @@ class PandasDataFrame:
             ascending = [not d for d in descending]
         return self._from_dataframe(df.sort_values(flat_keys, ascending=ascending))
 
-    # --- convert ---
-    def collect(self) -> PandasDataFrame:
-        return PandasDataFrame(
+    def __narwhals_lazyframe__(self) -> Self:
+        return self
+
+    # --- lazy-only ---
+    def lazy(self) -> Self:
+        return self.__class__(
             self._dataframe,
             implementation=self._implementation,
-        )
-
-    # --- actions ---
-    def group_by(self, *keys: str | Iterable[str]) -> PandasGroupBy:
-        from narwhals._pandas_like.group_by import PandasGroupBy
-
-        return PandasGroupBy(
-            self,
-            flatten(keys),
         )
 
     def join(
@@ -239,31 +114,129 @@ class PandasDataFrame:
             ),
         )
 
-    # --- partial reduction ---
-
-    def head(self, n: int) -> Self:
-        return self._from_dataframe(self._dataframe.head(n))
-
-    def unique(self, subset: str | list[str]) -> Self:
-        subset = flatten(subset)
-        return self._from_dataframe(self._dataframe.drop_duplicates(subset=subset))
-
-    # --- lazy-only ---
-    def lazy(self) -> Self:
-        return self.__class__(
-            self._dataframe,
-            implementation=self._implementation,
-        )
-
-    @property
-    def shape(self) -> tuple[int, int]:
-        return self._dataframe.shape  # type: ignore[no-any-return]
+    @overload
+    def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
 
     def to_dict(self, *, as_series: bool = False) -> dict[str, Any]:
         if as_series:
             # todo: should this return narwhals series?
             return {col: self._dataframe.loc[:, col] for col in self.columns}
         return self._dataframe.to_dict(orient="list")  # type: ignore[no-any-return]
+
+    def filter(
+        self,
+        *predicates: IntoPandasExpr | Iterable[IntoPandasExpr],
+    ) -> Self:
+        from narwhals._pandas_like.namespace import PandasNamespace
+
+        plx = PandasNamespace(self._implementation)
+        expr = plx.all_horizontal(*predicates)
+        # Safety: all_horizontal's expression only returns a single column.
+        mask = expr._call(self)[0]
+        _mask = validate_dataframe_comparand(self._dataframe.index, mask)
+        return self._from_dataframe(self._dataframe.loc[_mask])
+
+    def is_empty(self: Self) -> bool:
+        return self._dataframe.empty  # type: ignore[no-any-return]
+
+    # --- convert ---
+    def collect(self) -> PandasDataFrame:
+        return PandasDataFrame(
+            self._dataframe,
+            implementation=self._implementation,
+        )
+
+    def __narwhals_namespace__(self) -> PandasNamespace:
+        from narwhals._pandas_like.namespace import PandasNamespace
+
+        return PandasNamespace(self._implementation)
+    # --- not in the spec ---
+    def __init__(
+        self,
+        dataframe: Any,
+        *,
+        implementation: str,
+    ) -> None:
+        self._validate_columns(dataframe.columns)
+        self._dataframe = dataframe
+        self._implementation = implementation
+
+    def _from_dataframe(self, df: Any) -> Self:
+        return self.__class__(
+            df,
+            implementation=self._implementation,
+        )
+
+    def _validate_columns(self, columns: Sequence[str]) -> None:
+        if len(columns) != len(set(columns)):
+            counter = collections.Counter(columns)
+            for col, count in counter.items():
+                if count > 1:
+                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
+                    raise ValueError(
+                        msg,
+                    )
+            raise AssertionError("Pls report bug")
+
+    def to_pandas(self) -> Any:
+        if self._implementation == "pandas":
+            return self._dataframe
+        if self._implementation == "modin":  # pragma: no cover
+            return self._dataframe._to_pandas()
+        return self._dataframe.to_pandas()  # pragma: no cover
+
+    def __len__(self) -> int:
+        return len(self._dataframe)
+
+    def __narwhals_dataframe__(self) -> Self:
+        return self
+
+    def null_count(self: Self) -> PandasDataFrame:
+        return PandasDataFrame(
+            self._dataframe.isnull().sum(axis=0).to_frame().transpose(),
+            implementation=self._implementation,
+        )
+
+    # --- actions ---
+    def group_by(self, *keys: str | Iterable[str]) -> PandasGroupBy:
+        from narwhals._pandas_like.group_by import PandasGroupBy
+
+        return PandasGroupBy(
+            self,
+            flatten(keys),
+        )
+
+    def drop_nulls(self) -> Self:
+        return self._from_dataframe(self._dataframe.dropna(axis=0))
+
+    # --- descriptive ---
+    def is_duplicated(self: Self) -> PandasSeries:
+        from narwhals._pandas_like.series import PandasSeries
+
+        return PandasSeries(
+            self._dataframe.duplicated(keep=False),
+            implementation=self._implementation,
+        )
+
+    def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
+        if isinstance(item, str):
+            from narwhals._pandas_like.series import PandasSeries
+
+            return PandasSeries(
+                self._dataframe.loc[:, item],
+                implementation=self._implementation,
+            )
+
+        elif isinstance(item, (range, slice)):
+            from narwhals._pandas_like.dataframe import PandasDataFrame
+
+            return PandasDataFrame(
+                self._dataframe.iloc[item], implementation=self._implementation
+            )
+
+        else:  # pragma: no cover
+            msg = f"Expected str, range or slice, got: {type(item)}"
+            raise TypeError(msg)
 
     def to_numpy(self) -> Any:
         from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
@@ -279,35 +252,62 @@ class PandasDataFrame:
                 return np.hstack([self[col].to_numpy()[:, None] for col in self.columns])
         return self._dataframe.to_numpy()
 
-    def to_pandas(self) -> Any:
+    def with_row_index(self, name: str) -> Self:
+        row_index = create_native_series(
+            range(len(self._dataframe)),
+            index=self._dataframe.index,
+            implementation=self._implementation,
+        ).alias(name)
+        return self._from_dataframe(
+            horizontal_concat(
+                [row_index._series, self._dataframe], implementation=self._implementation
+            )
+        )
+
+    def unique(self, subset: str | list[str]) -> Self:
+        subset = flatten(subset)
+        return self._from_dataframe(self._dataframe.drop_duplicates(subset=subset))
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        return self._from_dataframe(self._dataframe.rename(columns=mapping))
+
+    def drop(self, columns: str | Iterable[str]) -> Self:
+        return self._from_dataframe(self._dataframe.drop(columns=flatten(columns)))
+
+    # --- partial reduction ---
+
+    def head(self, n: int) -> Self:
+        return self._from_dataframe(self._dataframe.head(n))
+
+    # --- reshape ---
+    def select(
+        self,
+        *exprs: IntoPandasExpr | Iterable[IntoPandasExpr],
+        **named_exprs: IntoPandasExpr,
+    ) -> Self:
+        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
+        if not new_series:
+            # return empty dataframe, like Polars does
+            return self._from_dataframe(self._dataframe.__class__())
+        new_series = validate_indices(new_series)
+        df = horizontal_concat(
+            new_series,
+            implementation=self._implementation,
+        )
+        return self._from_dataframe(df)
+
+    @property
+    def schema(self) -> dict[str, DType]:
+        return {
+            col: translate_dtype(dtype) for col, dtype in self._dataframe.dtypes.items()
+        }
+
+    def __native_namespace__(self) -> Any:
         if self._implementation == "pandas":
-            return self._dataframe
+            return get_pandas()
         if self._implementation == "modin":  # pragma: no cover
-            return self._dataframe._to_pandas()
-        return self._dataframe.to_pandas()  # pragma: no cover
-
-    # --- descriptive ---
-    def is_duplicated(self: Self) -> PandasSeries:
-        from narwhals._pandas_like.series import PandasSeries
-
-        return PandasSeries(
-            self._dataframe.duplicated(keep=False),
-            implementation=self._implementation,
-        )
-
-    def is_empty(self: Self) -> bool:
-        return self._dataframe.empty  # type: ignore[no-any-return]
-
-    def is_unique(self: Self) -> PandasSeries:
-        from narwhals._pandas_like.series import PandasSeries
-
-        return PandasSeries(
-            ~self._dataframe.duplicated(keep=False),
-            implementation=self._implementation,
-        )
-
-    def null_count(self: Self) -> PandasDataFrame:
-        return PandasDataFrame(
-            self._dataframe.isnull().sum(axis=0).to_frame().transpose(),
-            implementation=self._implementation,
-        )
+            return get_modin()
+        if self._implementation == "cudf":  # pragma: no cover
+            return get_cudf()
+        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
+        raise AssertionError(msg)
