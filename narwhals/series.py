@@ -2068,7 +2068,7 @@ class SeriesDateTimeNamespace:
         """
         return self._series.__class__(self._series._series.dt.total_minutes())
 
-    def total_seconds(self) -> Series:
+    def total_seconds(self) ->Series:
         """
         Get total seconds.
 
