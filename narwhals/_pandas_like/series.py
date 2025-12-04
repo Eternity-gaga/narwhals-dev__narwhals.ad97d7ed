@@ -82,15 +82,6 @@ class PandasSeries:
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
-        if self._implementation == "pandas":
-            pd = get_pandas()
-
-            if parse_version(pd.__version__) < parse_version("3.0.0"):
-                self._use_copy_false = True
-            else:  # pragma: no cover
-                pass
-        else:  # pragma: no cover
-            pass
 
     def __narwhals_namespace__(self) -> PandasNamespace:
         from narwhals._pandas_like.namespace import PandasNamespace
