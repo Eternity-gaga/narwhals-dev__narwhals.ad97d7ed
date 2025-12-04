@@ -10,61 +10,71 @@ polars.Config.set_tbl_cols(10)
 pd.set_option("display.max_columns", 10)
 
 
-def q2(
-    region_ds_raw: Any,
-    nation_ds_raw: Any,
-    supplier_ds_raw: Any,
-    part_ds_raw: Any,
-    part_supp_ds_raw: Any,
-) -> Any:
-    var_1 = 15
-    var_2 = "BRASS"
-    var_3 = "EUROPE"
-
-    region_ds = nw.from_native(region_ds_raw)
-    nation_ds = nw.from_native(nation_ds_raw)
-    supplier_ds = nw.from_native(supplier_ds_raw)
-    part_ds = nw.from_native(part_ds_raw)
-    part_supp_ds = nw.from_native(part_supp_ds_raw)
-
-    result_q2 = (
-        part_ds.join(part_supp_ds, left_on="p_partkey", right_on="ps_partkey")
-        .join(supplier_ds, left_on="ps_suppkey", right_on="s_suppkey")
-        .join(nation_ds, left_on="s_nationkey", right_on="n_nationkey")
-        .join(region_ds, left_on="n_regionkey", right_on="r_regionkey")
-        .filter(nw.col("p_size") == var_1)
-        .filter(nw.col("p_type").str.ends_with(var_2))
-        .filter(nw.col("r_name") == var_3)
+def q2(region_ds_raw: Any, nation_ds_raw: Any, supplier_ds_raw: Any,
+    part_ds_raw: Any, part_supp_ds_raw: Any) -> Any:
+    """Find the minimum cost supplier for parts that meet certain criteria"""
+    # Convert inputs to Narwhals DataFrames
+    region = nw.from_native(region_ds_raw)
+    nation = nw.from_native(nation_ds_raw)
+    supplier = nw.from_native(supplier_ds_raw)
+    part = nw.from_native(part_ds_raw)
+    partsupp = nw.from_native(part_supp_ds_raw)
+    
+    # Filter for EUROPE region
+    europe = region.filter(nw.col("r_name") == "EUROPE")
+    
+    # Join nation with region
+    europe_nations = nation.join(europe, left_on="n_regionkey", right_on="r_regionkey")
+    
+    # Join supplier with european nations
+    europe_suppliers = supplier.join(
+        europe_nations, left_on="s_nationkey", right_on="n_nationkey"
     )
-
-    final_cols = [
-        "s_acctbal",
-        "s_name",
-        "n_name",
-        "p_partkey",
-        "p_mfgr",
-        "s_address",
-        "s_phone",
-        "s_comment",
-    ]
-
-    q_final = (
-        result_q2.group_by("p_partkey")
-        .agg(nw.min("ps_supplycost").alias("ps_supplycost"))
-        .join(
-            result_q2,
-            left_on=["p_partkey", "ps_supplycost"],
-            right_on=["p_partkey", "ps_supplycost"],
-        )
-        .select(final_cols)
-        .sort(
-            by=["s_acctbal", "n_name", "s_name", "p_partkey"],
-            descending=[True, False, False, False],
-        )
-        .head(100)
+    
+    # Filter parts by size and type
+    filtered_parts = part.filter(
+        (nw.col("p_size") == 15) & 
+        (nw.col("p_type").str.ends_with("BRASS"))
     )
-
-    return nw.to_native(q_final)
+    
+    # Join parts with partsupp
+    part_suppliers = filtered_parts.join(
+        partsupp, left_on="p_partkey", right_on="ps_partkey"
+    )
+    
+    # Join with european suppliers
+    europe_part_suppliers = part_suppliers.join(
+        europe_suppliers, left_on="ps_suppkey", right_on="s_suppkey"
+    )
+    
+    # Calculate supply cost
+    supply_cost = europe_part_suppliers.with_columns(
+        (nw.col("ps_supplycost") * nw.col("ps_availqty")).alias("value")
+    )
+    
+    # Find min cost per part
+    min_cost = supply_cost.group_by("p_partkey").agg(
+        nw.min("value").alias("min_value")
+    )
+    
+    # Join back to get full details
+    result = supply_cost.join(
+        min_cost,
+        (nw.col("p_partkey") == nw.col("p_partkey_right")) & 
+        (nw.col("value") == nw.col("min_value")),
+        how="inner"
+    )
+    
+    # Select required columns and sort
+    final_result = result.select([
+        "s_acctbal", "s_name", "n_name", "p_partkey", 
+        "p_mfgr", "s_address", "s_phone", "s_comment"
+    ]).sort(
+        by=["s_acctbal", "n_name", "s_name", "p_partkey"],
+        descending=[True, False, False, False]
+    )
+    
+    return final_result
 
 
 region_ds = polars.scan_parquet("../tpch-data/s1/region.parquet")
