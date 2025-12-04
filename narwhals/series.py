@@ -2027,7 +2027,7 @@ class SeriesDateTimeNamespace:
         """
         return self._series.__class__(self._series._series.dt.ordinal_day())
 
-    def total_minutes(self) -> Series:
+    def total_minutes(self) ->Series:
         """
         Get total minutes.
 
