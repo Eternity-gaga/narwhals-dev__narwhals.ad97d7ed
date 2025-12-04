@@ -1451,7 +1451,7 @@ class DataFrame(BaseFrame):
         return DataFrame(self._dataframe.null_count())
 
 
-class LazyFrame(BaseFrame):
+class LazyFrame():
     r"""
     Representation of a Lazy computation graph/query against a DataFrame.
 
