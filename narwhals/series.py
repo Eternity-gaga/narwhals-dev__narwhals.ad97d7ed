@@ -1121,7 +1121,7 @@ class Series:
     def __ne__(self, other: object) -> Series:  # type: ignore[override]
         return self._from_series(self._series.__ne__(self._extract_native(other)))
 
-    def __gt__(self, other: Any) -> Series:
+    def __gt__(self, other: Any) ->Series:
         return self._from_series(self._series.__gt__(self._extract_native(other)))
 
     def __ge__(self, other: Any) -> Series:  # pragma: no cover (todo)
