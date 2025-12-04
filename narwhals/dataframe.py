@@ -1522,20 +1522,6 @@ class LazyFrame(BaseFrame):
             msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(df)}"
             raise TypeError(msg)
 
-    def __repr__(self) -> str:  # pragma: no cover
-        header = " Narwhals LazyFrame                            "
-        length = len(header)
-        return (
-            "┌"
-            + "─" * length
-            + "┐\n"
-            + f"|{header}|\n"
-            + "| Use `narwhals.to_native` to see native output |\n"
-            + "└"
-            + "─" * length
-            + "┘"
-        )
-
     def __getitem__(self, item: str | range | slice) -> Series | DataFrame:
         raise TypeError("Slicing is not supported on LazyFrame")
 
@@ -1748,63 +1734,6 @@ class LazyFrame(BaseFrame):
         """
         return super().columns
 
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        r"""
-        Add columns to this LazyFrame.
-
-        Added columns will replace existing columns with the same name.
-
-        Arguments:
-            *exprs: Column(s) to add, specified as positional arguments.
-                     Accepts expression input. Strings are parsed as column names, other
-                     non-expression inputs are parsed as literals.
-
-            **named_exprs: Additional columns to add, specified as keyword arguments.
-                            The columns will be renamed to the keyword used.
-
-        Returns:
-            LazyFrame: A new LazyFrame with the columns added.
-
-        Note:
-            Creating a new LazyFrame using this method does not create a new copy of
-            existing data.
-
-        Examples:
-            Pass an expression to add it as a new column.
-
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> lf_pl = pl.LazyFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 4],
-            ...         "b": [0.5, 4, 10, 13],
-            ...         "c": [True, True, False, True],
-            ...     }
-            ... )
-            >>> lf = nw.LazyFrame(lf_pl)
-            >>> lframe = lf.with_columns((nw.col("a") * 2).alias("2a")).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (4, 4)
-            ┌─────┬──────┬───────┬─────┐
-            │ a   ┆ b    ┆ c     ┆ 2a  │
-            │ --- ┆ ---  ┆ ---   ┆ --- │
-            │ i64 ┆ f64  ┆ bool  ┆ i64 │
-            ╞═════╪══════╪═══════╪═════╡
-            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
-            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
-            │ 3   ┆ 10.0 ┆ false ┆ 6   │
-            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
-            └─────┴──────┴───────┴─────┘
-        """
-        return super().with_columns(*exprs, **named_exprs)
-
     def select(
         self,
         *exprs: IntoExpr | Iterable[IntoExpr],
@@ -1914,51 +1843,6 @@ class LazyFrame(BaseFrame):
             └───────────┘
         """
         return super().select(*exprs, **named_exprs)
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        r"""
-        Rename column names.
-
-        Arguments:
-            mapping: Key value pairs that map from old name to new name, or a
-                      function that takes the old name as input and returns the
-                      new name.
-
-        Notes:
-            If existing names are swapped (e.g. 'A' points to 'B' and 'B'
-             points to 'A'), polars will block projection and predicate
-             pushdowns at this node.
-
-        Examples:
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> lf_pl = pl.LazyFrame(
-            ...     {
-            ...         "foo": [1, 2, 3],
-            ...         "bar": [6, 7, 8],
-            ...         "ham": ["a", "b", "c"],
-            ...     }
-            ... )
-            >>> lf = nw.LazyFrame(lf_pl)
-            >>> lframe = lf.rename({"foo": "apple"}).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (3, 3)
-            ┌───────┬─────┬─────┐
-            │ apple ┆ bar ┆ ham │
-            │ ---   ┆ --- ┆ --- │
-            │ i64   ┆ i64 ┆ str │
-            ╞═══════╪═════╪═════╡
-            │ 1     ┆ 6   ┆ a   │
-            │ 2     ┆ 7   ┆ b   │
-            │ 3     ┆ 8   ┆ c   │
-            └───────┴─────┴─────┘
-        """
-        return super().rename(mapping)
 
     def head(self, n: int) -> Self:
         r"""
@@ -2133,106 +2017,6 @@ class LazyFrame(BaseFrame):
         """
         return super().unique(subset)
 
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
-        r"""
-        Filter the rows in the LazyFrame based on a predicate expression.
-
-        The original order of the remaining rows is preserved.
-
-        Arguments:
-            *predicates: Expression that evaluates to a boolean Series.
-
-        Examples:
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> lf_pl = pl.LazyFrame(
-            ...     {
-            ...         "foo": [1, 2, 3],
-            ...         "bar": [6, 7, 8],
-            ...         "ham": ["a", "b", "c"],
-            ...     }
-            ... )
-
-            Filter on one condition:
-
-            >>> lf = nw.LazyFrame(lf_pl)
-            >>> lframe = lf.filter(nw.col("foo") > 1).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (2, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ i64 ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 2   ┆ 7   ┆ b   │
-            │ 3   ┆ 8   ┆ c   │
-            └─────┴─────┴─────┘
-
-            Filter on multiple conditions:
-
-            >>> lframe = lf.filter((nw.col("foo") < 3) & (nw.col("ham") == "a")).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (1, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ i64 ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ 6   ┆ a   │
-            └─────┴─────┴─────┘
-
-            Provide multiple filters using `*args` syntax:
-
-            >>> lframe = lf.filter(
-            ...     nw.col("foo") == 1,
-            ...     nw.col("ham") == "a",
-            ... ).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (1, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ i64 ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ 6   ┆ a   │
-            └─────┴─────┴─────┘
-
-            Filter on an OR condition:
-
-            >>> lframe = lf.filter((nw.col("foo") == 1) | (nw.col("ham") == "c")).collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (2, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ i64 ┆ i64 ┆ str │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ 6   ┆ a   │
-            │ 3   ┆ 8   ┆ c   │
-            └─────┴─────┴─────┘
-        """
-        return super().filter(*predicates)
-
     def group_by(self, *keys: str | Iterable[str]) -> LazyGroupBy:
         r"""
         Start a group by operation.
@@ -2391,67 +2175,3 @@ class LazyFrame(BaseFrame):
             └──────┴─────┴─────┘
         """
         return super().sort(by, *more_by, descending=descending)
-
-    def join(
-        self,
-        other: Self,
-        *,
-        how: Literal["inner"] = "inner",
-        left_on: str | list[str],
-        right_on: str | list[str],
-    ) -> Self:
-        r"""
-        Add a join operation to the Logical Plan.
-
-        Arguments:
-            other: Lazy DataFrame to join with.
-
-            how: {'inner'}
-                  Join strategy.
-
-                  * *inner*: Returns rows that have matching values in both
-                              tables
-
-            left_on: Join column of the left DataFrame.
-
-            right_on: Join column of the right DataFrame.
-
-        Returns:
-            A new joined LazyFrame
-
-        Examples:
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> lf_pl = pl.LazyFrame(
-            ...     {
-            ...         "foo": [1, 2, 3],
-            ...         "bar": [6.0, 7.0, 8.0],
-            ...         "ham": ["a", "b", "c"],
-            ...     }
-            ... )
-            >>> other_lf_pl = pl.LazyFrame(
-            ...     {
-            ...         "apple": ["x", "y", "z"],
-            ...         "ham": ["a", "b", "d"],
-            ...     }
-            ... )
-            >>> lf = nw.LazyFrame(lf_pl)
-            >>> other_lf = nw.LazyFrame(other_lf_pl)
-            >>> lframe = lf.join(other_lf, left_on="ham", right_on="ham").collect()
-            >>> lframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(lframe)
-            shape: (2, 4)
-            ┌─────┬─────┬─────┬───────┐
-            │ foo ┆ bar ┆ ham ┆ apple │
-            │ --- ┆ --- ┆ --- ┆ ---   │
-            │ i64 ┆ f64 ┆ str ┆ str   │
-            ╞═════╪═════╪═════╪═══════╡
-            │ 1   ┆ 6.0 ┆ a   ┆ x     │
-            │ 2   ┆ 7.0 ┆ b   ┆ y     │
-            └─────┴─────┴─────┴───────┘
-        """
-        return super().join(other, how=how, left_on=left_on, right_on=right_on)
