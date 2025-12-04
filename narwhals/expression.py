@@ -2389,12 +2389,6 @@ def len() -> Expr:
     """
 
     def func(plx: Any) -> Any:
-        if (
-            not hasattr(plx, "_implementation")
-            and (pl := get_polars()) is not None
-            and parse_version(pl.__version__) < parse_version("0.20.4")
-        ):  # pragma: no cover
-            return plx.count().alias("len")
         return plx.len()
 
     return Expr(func)
