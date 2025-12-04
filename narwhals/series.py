@@ -1713,7 +1713,7 @@ class SeriesDateTimeNamespace:
         """
         return self._series.__class__(self._series._series.dt.month())
 
-    def day(self) -> Series:
+    def day(self) ->Series:
         """
         Extracts the day in a datetime series.
 
