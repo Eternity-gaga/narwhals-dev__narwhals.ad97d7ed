@@ -74,7 +74,8 @@ class PandasExpr:
     def __eq__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__eq__", other=other)
 
-    def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
+    def __ne__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ne__", other=other)
 
     def __ge__(self, other: PandasExpr | Any) -> Self:
@@ -122,7 +123,8 @@ class PandasExpr:
     def __truediv__(self, other: PandasExpr | Any) -> Self:
         return reuse_series_implementation(self, "__truediv__", other=other)
 
-    def __rtruediv__(self, other: Any) -> Self:
+    def __rtruediv__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
     def __floordiv__(self, other: PandasExpr | Any) -> Self:
@@ -219,7 +221,8 @@ class PandasExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
