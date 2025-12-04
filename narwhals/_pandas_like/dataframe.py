@@ -84,9 +84,6 @@ class PandasDataFrame:
         )
 
     @overload
-    def __getitem__(self, item: str) -> PandasSeries: ...
-
-    @overload
     def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
 
     def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
@@ -109,33 +106,11 @@ class PandasDataFrame:
             msg = f"Expected str, range or slice, got: {type(item)}"
             raise TypeError(msg)
 
-    # --- properties ---
-    @property
-    def columns(self) -> list[str]:
-        return self._dataframe.columns.tolist()  # type: ignore[no-any-return]
-
     @property
     def schema(self) -> dict[str, DType]:
         return {
             col: translate_dtype(dtype) for col, dtype in self._dataframe.dtypes.items()
         }
-
-    # --- reshape ---
-    def select(
-        self,
-        *exprs: IntoPandasExpr | Iterable[IntoPandasExpr],
-        **named_exprs: IntoPandasExpr,
-    ) -> Self:
-        new_series = evaluate_into_exprs(self, *exprs, **named_exprs)
-        if not new_series:
-            # return empty dataframe, like Polars does
-            return self._from_dataframe(self._dataframe.__class__())
-        new_series = validate_indices(new_series)
-        df = horizontal_concat(
-            new_series,
-            implementation=self._implementation,
-        )
-        return self._from_dataframe(df)
 
     def drop_nulls(self) -> Self:
         return self._from_dataframe(self._dataframe.dropna(axis=0))
@@ -207,15 +182,6 @@ class PandasDataFrame:
             implementation=self._implementation,
         )
 
-    # --- actions ---
-    def group_by(self, *keys: str | Iterable[str]) -> PandasGroupBy:
-        from narwhals._pandas_like.group_by import PandasGroupBy
-
-        return PandasGroupBy(
-            self,
-            flatten(keys),
-        )
-
     def join(
         self,
         other: Self,
@@ -238,11 +204,6 @@ class PandasDataFrame:
                 suffixes=("", "_right"),
             ),
         )
-
-    # --- partial reduction ---
-
-    def head(self, n: int) -> Self:
-        return self._from_dataframe(self._dataframe.head(n))
 
     def unique(self, subset: str | list[str]) -> Self:
         subset = flatten(subset)
