@@ -849,7 +849,7 @@ class DataFrame(BaseFrame):
         """
         return super().head(n)
 
-    def drop(self, *columns: str | Iterable[str]) -> Self:
+    def drop(self, *columns: (str | Iterable[str])) ->Self:
         """
         Remove columns from the dataframe.
 
