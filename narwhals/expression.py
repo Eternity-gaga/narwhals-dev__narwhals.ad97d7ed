@@ -2570,13 +2570,42 @@ def max(*columns: str) -> Expr:
     return Expr(lambda plx: plx.max(*columns))
 
 
-def sum_horizontal(*exprs: IntoExpr | Iterable[IntoExpr]) -> Expr:
+def sum_horizontal(*exprs: (IntoExpr | Iterable[IntoExpr])) ->Expr:
     """
     Instantiate an expression representing the horizontal sum of one or more expressions, similar to `polars.sum_horizontal`.
+
+    Examples:
+        >>> import polars as pl
+        >>> import pandas as pd
+        >>> import narwhals as nw
+        >>> df_pd = pd.DataFrame({'a': [1, 2], 'b': [3, 4]})
+        >>> df_pl = pl.DataFrame({'a': [1, 2], 'b': [3, 4]})
+
+        Let's define a dataframe-agnostic function:
+
+        >>> def func(df_any):
+        ...     df = nw.from_native(df_any)
+        ...     df = df.with_columns(sum=nw.sum_horizontal('a', 'b'))
+        ...     return nw.to_native(df)
+
+        We can then pass either pandas or Polars to `func`:
+
+        >>> func(df_pd)
+           a  b  sum
+        0  1  3    4
+        1  2  4    6
+        >>> func(df_pl)
+        shape: (2, 3)
+        ┌─────┬─────┬─────┐
+        │ a   ┆ b   ┆ sum │
+        │ --- ┆ --- ┆ --- │
+        │ i64 ┆ i64 ┆ i64 │
+        ╞═════╪═════╪═════╡
+        │ 1   ┆ 3   ┆ 4   │
+        │ 2   ┆ 4   ┆ 6   │
+        └─────┴─────┴─────┘
     """
-    return Expr(
-        lambda plx: plx.sum_horizontal([extract_native(plx, v) for v in flatten(exprs)])
-    )
+    return Expr(lambda plx: plx.sum_horizontal(*[extract_native(plx, expr) for expr in flatten(exprs)]))
 
 
 __all__ = [
