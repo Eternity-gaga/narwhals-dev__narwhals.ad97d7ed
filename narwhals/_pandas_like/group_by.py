@@ -147,7 +147,6 @@ def agg_pandas(  # noqa: PLR0913
     )
 
     def func(df: Any) -> Any:
-        out_group = []
         out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
