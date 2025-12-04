@@ -127,7 +127,7 @@ class Series:
         return len(self._series)
 
     @property
-    def dtype(self) -> Any:
+    def dtype(self) ->Any:
         """
         Get the data type of the Series.
 
@@ -152,7 +152,7 @@ class Series:
             >>> func(s_pl)
             Int64
         """
-        return to_narwhals_dtype(self._series.dtype, is_polars=self._is_polars)
+        return to_narwhals_dtype(self._series.dtype)
 
     @property
     def name(self) -> str:
