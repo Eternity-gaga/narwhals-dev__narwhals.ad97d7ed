@@ -1499,14 +1499,12 @@ class LazyFrame(BaseFrame):
         *,
         is_polars: bool = False,
     ) -> None:
-        self._is_polars = is_polars
         if hasattr(df, "__narwhals_lazyframe__"):
             self._dataframe: Any = df.__narwhals_lazyframe__()
         elif is_polars or (
             (pl := get_polars()) is not None
             and isinstance(df, (pl.DataFrame, pl.LazyFrame))
         ):
-            self._dataframe = df.lazy()
             self._is_polars = True
         elif (pd := get_pandas()) is not None and isinstance(df, pd.DataFrame):
             self._dataframe = PandasDataFrame(df, implementation="pandas")
