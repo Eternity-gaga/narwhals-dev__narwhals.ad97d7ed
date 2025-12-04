@@ -583,8 +583,6 @@ class PandasSeriesDateTimeNamespace:
             2 * (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
         s_abs = s.abs() // 60
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int)
         return self._series._from_series(s_abs * s_sign)
 
     def total_seconds(self) -> PandasSeries:
