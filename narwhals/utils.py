@@ -175,7 +175,6 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame) -> T:
             )
         )
     if len(lhs_any) != len(rhs_any):
-        msg = f"Expected `lhs` and `rhs` to have the same length, got {len(lhs_any)} and {len(rhs_any)}"
         raise ValueError(msg)
     return lhs
 
