@@ -182,10 +182,7 @@ class Series:
         """
         return self._series.name  # type: ignore[no-any-return]
 
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
+    def cast(self, dtype: Any) ->Self:
         """
         Cast between data types.
 
@@ -223,9 +220,7 @@ class Series:
                1
             ]
         """
-        return self._from_series(
-            self._series.cast(translate_dtype(self.__narwhals_namespace__(), dtype))
-        )
+        return self._from_series(self._series.cast(translate_dtype(dtype)))
 
     def to_frame(self) -> DataFrame:
         """
