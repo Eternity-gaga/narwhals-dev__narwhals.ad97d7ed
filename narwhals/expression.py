@@ -147,7 +147,7 @@ class Expr:
             lambda plx: self._call(plx).__or__(extract_native(plx, other))
         )
 
-    def __ror__(self, other: Any) -> Expr:
+    def __ror__(self, other: Any) ->Expr:
         return self.__class__(
             lambda plx: self._call(plx).__ror__(extract_native(plx, other))
         )
