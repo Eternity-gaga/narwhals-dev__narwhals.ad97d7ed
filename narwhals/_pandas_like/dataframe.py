@@ -106,7 +106,6 @@ class PandasDataFrame:
             )
 
         else:  # pragma: no cover
-            msg = f"Expected str, range or slice, got: {type(item)}"
             raise TypeError(msg)
 
     # --- properties ---
