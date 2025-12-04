@@ -154,9 +154,9 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame) -> T:
                 lhs_any._dataframe._dataframe.loc[rhs_any._series._series.index]
             )
         )
-    if isinstance(getattr(lhs_any, "_series", None), PandasSeries) and isinstance(
+    if isinstance(
         getattr(rhs_any, "_dataframe", None), PandasDataFrame
-    ):
+    ) and isinstance(getattr(lhs_any, "_series", None), PandasSeries):
         _validate_index(lhs_any._series._series.index)
         _validate_index(rhs_any._dataframe._dataframe.index)
         return Series(  # type: ignore[return-value]
