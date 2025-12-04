@@ -116,7 +116,8 @@ class PandasExpr:
     def __mul__(self, other: PandasExpr | Any) -> Self:
         return reuse_series_implementation(self, "__mul__", other=other)
 
-    def __rmul__(self, other: Any) -> Self:
+    def __rmul__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rmul__", other=other)
 
     def __truediv__(self, other: PandasExpr | Any) -> Self:
@@ -355,6 +356,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "microsecond")
 
     def nanosecond(self) -> PandasExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "nanosecond")
 
     def ordinal_day(self) -> PandasExpr:
