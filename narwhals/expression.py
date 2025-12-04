@@ -238,6 +238,7 @@ class Expr:
         )
 
     def __rmod__(self, other: Any) -> Expr:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda plx: self._call(plx).__rmod__(extract_native(plx, other))
         )
