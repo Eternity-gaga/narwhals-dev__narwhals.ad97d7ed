@@ -56,7 +56,8 @@ class PandasSelectorNamespace:
         return self.by_dtype([dtypes.Boolean])
 
     def all(self) -> PandasSelector:
-        def func(df: PandasDataFrame) -> list[PandasSeries]:
+        def func(df: PandasDataFrame) ->list[PandasSeries]:
+            """TODO: Implement this function"""
             return [df[col] for col in df.columns]
 
         return PandasSelector(
