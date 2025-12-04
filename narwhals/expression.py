@@ -426,7 +426,7 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).sum())
 
-    def min(self) -> Expr:
+    def min(self) ->Expr:
         """
         Returns the minimum value(s) from a column(s).
 
@@ -458,7 +458,6 @@ class Expr:
             │ 1   ┆ 3   │
             └─────┴─────┘
         """
-
         return self.__class__(lambda plx: self._call(plx).min())
 
     def max(self) -> Expr:
