@@ -434,8 +434,9 @@ class PandasSeries:
     def is_duplicated(self: Self) -> Self:
         return self._from_series(self._series.duplicated(keep=False))
 
-    def is_empty(self: Self) -> bool:
-        return self._series.empty  # type: ignore[no-any-return]
+    def is_empty(self: Self) ->bool:
+        """TODO: Implement this function"""
+        return self._series.empty
 
     def is_unique(self: Self) -> Self:
         return self._from_series(~self._series.duplicated(keep=False))
@@ -487,7 +488,8 @@ class PandasSeries:
         return self._from_series(res)
 
     @property
-    def str(self) -> PandasSeriesStringNamespace:
+    def str(self) ->PandasSeriesStringNamespace:
+        """TODO: Implement this function"""
         return PandasSeriesStringNamespace(self)
 
     @property
