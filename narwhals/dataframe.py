@@ -217,38 +217,6 @@ class DataFrame(BaseFrame):
         └─────┴─────┘
     """
 
-    def __init__(
-        self,
-        df: Any,
-        *,
-        is_polars: bool = False,
-    ) -> None:
-        self._is_polars = is_polars
-        if hasattr(df, "__narwhals_dataframe__"):
-            self._dataframe: Any = df.__narwhals_dataframe__()
-        elif is_polars or (
-            (pl := get_polars()) is not None and isinstance(df, pl.DataFrame)
-        ):
-            self._dataframe = df
-            self._is_polars = True
-        elif (pl := get_polars()) is not None and isinstance(df, pl.LazyFrame):
-            raise TypeError(
-                "Can't instantiate DataFrame from Polars LazyFrame. Call `collect()` first, or use `narwhals.LazyFrame` if you don't specifically require eager execution."
-            )
-        elif (pd := get_pandas()) is not None and isinstance(df, pd.DataFrame):
-            self._dataframe = PandasDataFrame(df, implementation="pandas")
-        elif (mpd := get_modin()) is not None and isinstance(
-            df, mpd.DataFrame
-        ):  # pragma: no cover
-            self._dataframe = PandasDataFrame(df, implementation="modin")
-        elif (cudf := get_cudf()) is not None and isinstance(
-            df, cudf.DataFrame
-        ):  # pragma: no cover
-            self._dataframe = PandasDataFrame(df, implementation="cudf")
-        else:
-            msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(df)}"
-            raise TypeError(msg)
-
     def __array__(self, *args: Any, **kwargs: Any) -> np.ndarray:
         return self._dataframe.to_numpy(*args, **kwargs)
 
@@ -594,63 +562,6 @@ class DataFrame(BaseFrame):
             ['foo', 'bar', 'ham']
         """
         return super().columns
-
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        r"""
-        Add columns to this DataFrame.
-
-        Added columns will replace existing columns with the same name.
-
-        Arguments:
-            *exprs: Column(s) to add, specified as positional arguments.
-                     Accepts expression input. Strings are parsed as column names, other
-                     non-expression inputs are parsed as literals.
-
-            **named_exprs: Additional columns to add, specified as keyword arguments.
-                            The columns will be renamed to the keyword used.
-
-        Returns:
-            DataFrame: A new DataFrame with the columns added.
-
-        Note:
-            Creating a new DataFrame using this method does not create a new copy of
-            existing data.
-
-        Examples:
-            Pass an expression to add it as a new column.
-
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df_pl = pl.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 4],
-            ...         "b": [0.5, 4, 10, 13],
-            ...         "c": [True, True, False, True],
-            ...     }
-            ... )
-            >>> df = nw.DataFrame(df_pl)
-            >>> dframe = df.with_columns((nw.col("a") * 2).alias("a*2"))
-            >>> dframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(dframe)
-            shape: (4, 4)
-            ┌─────┬──────┬───────┬─────┐
-            │ a   ┆ b    ┆ c     ┆ a*2 │
-            │ --- ┆ ---  ┆ ---   ┆ --- │
-            │ i64 ┆ f64  ┆ bool  ┆ i64 │
-            ╞═════╪══════╪═══════╪═════╡
-            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
-            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
-            │ 3   ┆ 10.0 ┆ false ┆ 6   │
-            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
-            └─────┴──────┴───────┴─────┘
-        """
-        return super().with_columns(*exprs, **named_exprs)
 
     def select(
         self,
@@ -1395,60 +1306,6 @@ class DataFrame(BaseFrame):
         from narwhals.series import Series
 
         return Series(self._dataframe.is_unique())
-
-    def null_count(self: Self) -> DataFrame:
-        r"""
-        Create a new DataFrame that shows the null counts per column.
-
-        Notes:
-            pandas and Polars handle null values differently. Polars distinguishes
-            between NaN and Null, whereas pandas doesn't.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> df_pd = pd.DataFrame(
-            ...     {
-            ...         "foo": [1, None, 3],
-            ...         "bar": [6, 7, None],
-            ...         "ham": ["a", "b", "c"],
-            ...     }
-            ... )
-            >>> df_pl = pl.DataFrame(
-            ...     {
-            ...         "foo": [1, None, 3],
-            ...         "bar": [6, 7, None],
-            ...         "ham": ["a", "b", "c"],
-            ...     }
-            ... )
-
-            Let's define a dataframe-agnostic function that returns the null count of
-            each columns:
-
-            >>> def func(df_any):
-            ...     df = nw.from_native(df_any)
-            ...     null_counts = df.null_count()
-            ...     return nw.to_native(null_counts)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(df_pd)
-               foo  bar  ham
-            0    1    1    0
-
-            >>> func(df_pl)
-            shape: (1, 3)
-            ┌─────┬─────┬─────┐
-            │ foo ┆ bar ┆ ham │
-            │ --- ┆ --- ┆ --- │
-            │ u32 ┆ u32 ┆ u32 │
-            ╞═════╪═════╪═════╡
-            │ 1   ┆ 1   ┆ 0   │
-            └─────┴─────┴─────┘
-        """
-
-        return DataFrame(self._dataframe.null_count())
 
 
 class LazyFrame(BaseFrame):
