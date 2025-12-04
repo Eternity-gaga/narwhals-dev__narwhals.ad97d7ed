@@ -101,7 +101,8 @@ class PandasExpr:
     def __ror__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__ror__", other=other)
 
-    def __add__(self, other: PandasExpr | Any) -> Self:
+    def __add__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__add__", other=other)
 
     def __radd__(self, other: Any) -> Self:
@@ -191,7 +192,8 @@ class PandasExpr:
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
 
-    def fill_null(self, value: Any) -> Self:
+    def fill_null(self, value: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "fill_null", value=value)
 
     def is_in(self, other: Any) -> Self:
@@ -260,7 +262,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 0,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -366,10 +368,9 @@ class PandasExprDateTimeNamespace:
     def total_seconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
 
-    def total_milliseconds(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_milliseconds"
-        )
+    def total_milliseconds(self) ->PandasExpr:
+        """TODO: Implement this function"""
+        return reuse_series_namespace_implementation(self._expr, "dt", "total_milliseconds")
 
     def total_microseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(

@@ -77,8 +77,6 @@ class PandasSeries:
         df
             DataFrame this column originates from.
         """
-
-        self._name = series.name
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
@@ -307,7 +305,8 @@ class PandasSeries:
         ser = self._series
         return ser.any()
 
-    def all(self) -> Any:
+    def all(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._series
         return ser.all()
 
