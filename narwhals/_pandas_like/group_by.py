@@ -39,7 +39,7 @@ class PandasGroupBy:
 
     def agg(
         self,
-        *aggs: IntoPandasExpr | Iterable[IntoPandasExpr],
+        *aggs: Iterable[IntoPandasExpr] | IntoPandasExpr,
         **named_aggs: IntoPandasExpr,
     ) -> PandasDataFrame:
         exprs = parse_into_exprs(
