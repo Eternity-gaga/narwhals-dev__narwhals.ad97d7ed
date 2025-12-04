@@ -63,14 +63,14 @@ class PandasNamespace:
             implementation=self._implementation,
         )
 
-    def _create_series_from_scalar(
-        self, value: Any, series: PandasSeries
-    ) -> PandasSeries:
+    def _create_series_from_scalar(self, value: Any, series: PandasSeries
+        ) ->PandasSeries:
+        """TODO: Implement this function"""
         return PandasSeries(
             series_from_iterable(
-                [value],
-                name=series._series.name,
-                index=series._series.index[0:1],
+                [value] * len(series),
+                name=series.name,
+                index=series.index,
                 implementation=self._implementation,
             ),
             implementation=self._implementation,
