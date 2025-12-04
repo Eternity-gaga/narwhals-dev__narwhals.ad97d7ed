@@ -191,7 +191,8 @@ class PandasExpr:
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
 
-    def fill_null(self, value: Any) -> Self:
+    def fill_null(self, value: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "fill_null", value=value)
 
     def is_in(self, other: Any) -> Self:
@@ -279,13 +280,15 @@ class PandasExpr:
     def is_last_distinct(self) -> Self:
         return reuse_series_implementation(self, "is_last_distinct")
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "quantile", quantile, interpolation, returns_scalar=True
+            self, 
+            "quantile", 
+            quantile=quantile, 
+            interpolation=interpolation, 
+            returns_scalar=True
         )
 
     @property
