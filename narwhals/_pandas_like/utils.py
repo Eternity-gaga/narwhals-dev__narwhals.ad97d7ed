@@ -368,8 +368,7 @@ def series_from_iterable(
         mpd = get_modin()
 
         return mpd.Series(data, name=name, index=index)
-    msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def translate_dtype(dtype: Any) -> DType:
