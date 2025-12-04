@@ -201,11 +201,9 @@ class PandasDataFrame:
         return self._from_dataframe(df.sort_values(flat_keys, ascending=ascending))
 
     # --- convert ---
-    def collect(self) -> PandasDataFrame:
-        return PandasDataFrame(
-            self._dataframe,
-            implementation=self._implementation,
-        )
+    def collect(self) ->PandasDataFrame:
+        """TODO: Implement this function"""
+        return self._from_dataframe(self._dataframe)
 
     # --- actions ---
     def group_by(self, *keys: str | Iterable[str]) -> PandasGroupBy:
