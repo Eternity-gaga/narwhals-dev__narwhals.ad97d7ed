@@ -87,7 +87,11 @@ class PandasDataFrame:
     def __getitem__(self, item: str) -> PandasSeries: ...
 
     @overload
-    def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
+    @overload
+    def __getitem__(self, item: (range | slice)) ->PandasDataFrame:
+        ...
+        """TODO: Implement this function"""
+        pass
 
     def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
         if isinstance(item, str):
