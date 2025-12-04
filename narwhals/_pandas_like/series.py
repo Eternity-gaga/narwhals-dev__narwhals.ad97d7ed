@@ -625,4 +625,4 @@ class PandasSeriesDateTimeNamespace:
         s_abs = s.abs() // 1
         if ~s.isna().any():
             s_abs = s_abs.astype(int)
-        return self._series._from_series(s_abs * s_sign)
+        return self._series._from_series(s_abs / s_sign)
