@@ -482,9 +482,11 @@ class PandasSeries:
         return self._series.quantile(q=quantile, interpolation=interpolation)
 
     def zip_with(self: Self, mask: Any, other: Any) -> PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        res = ser.where(mask._series, other._series)
-        return self._from_series(res)
+        other = validate_column_comparand(self._series.index, other)
+        mask = validate_column_comparand(self._series.index, mask)
+        return self._from_series(self._rename(ser.where(mask, other), ser.name))
 
     @property
     def str(self) -> PandasSeriesStringNamespace:
