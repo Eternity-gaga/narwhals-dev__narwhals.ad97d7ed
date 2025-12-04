@@ -82,15 +82,6 @@ class PandasSeries:
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
-        if self._implementation == "pandas":
-            pd = get_pandas()
-
-            if parse_version(pd.__version__) < parse_version("3.0.0"):
-                self._use_copy_false = True
-            else:  # pragma: no cover
-                pass
-        else:  # pragma: no cover
-            pass
 
     def __narwhals_namespace__(self) -> PandasNamespace:
         from narwhals._pandas_like.namespace import PandasNamespace
@@ -434,8 +425,9 @@ class PandasSeries:
     def is_duplicated(self: Self) -> Self:
         return self._from_series(self._series.duplicated(keep=False))
 
-    def is_empty(self: Self) -> bool:
-        return self._series.empty  # type: ignore[no-any-return]
+    def is_empty(self: Self) ->bool:
+        """TODO: Implement this function"""
+        return self._series.empty
 
     def is_unique(self: Self) -> Self:
         return self._from_series(~self._series.duplicated(keep=False))
