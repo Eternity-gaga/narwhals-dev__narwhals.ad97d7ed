@@ -298,8 +298,9 @@ class PandasSeries:
     # Unary
 
     def __invert__(self: PandasSeries) -> PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        return self._from_series(~ser)
+        return self._from_series(self._rename(ser.__invert__(), ser.name))
 
     # Reductions
 
