@@ -146,6 +146,7 @@ class PandasExpr:
     # Unary
 
     def __invert__(self) -> Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
