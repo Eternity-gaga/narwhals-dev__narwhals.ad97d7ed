@@ -201,7 +201,6 @@ def reuse_series_implementation(
     plx = PandasNamespace(implementation=expr._implementation)
 
     def func(df: PandasDataFrame) -> list[PandasSeries]:
-        out: list[PandasSeries] = []
         for column in expr._call(df):
             _out = getattr(column, attr)(
                 *[maybe_evaluate_expr(df, arg) for arg in args],
@@ -217,6 +216,7 @@ def reuse_series_implementation(
         if expr._output_names is not None:  # safety check
             assert [s._series.name for s in out] == expr._output_names
         return out
+        out: list[PandasSeries] = []
 
     # Try tracking root and output names by combining them from all
     # expressions appearing in args and kwargs. If any anonymous
