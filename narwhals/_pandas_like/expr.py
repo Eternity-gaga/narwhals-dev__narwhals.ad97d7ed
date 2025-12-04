@@ -260,7 +260,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 0,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -327,7 +327,8 @@ class PandasExprStringNamespace:
 
 
 class PandasExprDateTimeNamespace:
-    def __init__(self, expr: PandasExpr) -> None:
+    def __init__(self, expr: PandasExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasExpr:
