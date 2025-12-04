@@ -71,7 +71,6 @@ class PandasDataFrame:
             counter = collections.Counter(columns)
             for col, count in counter.items():
                 if count > 1:
-                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
                     raise ValueError(
                         msg,
                     )
