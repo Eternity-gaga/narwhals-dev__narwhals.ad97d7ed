@@ -1858,53 +1858,53 @@ class SeriesDateTimeNamespace:
         return self._series.__class__(self._series._series.dt.second())
 
     def millisecond(self) -> Series:
-        """
-        Extracts the milliseconds in a datetime series.
+            """
+            Extracts the milliseconds in a datetime series.
 
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> from datetime import datetime
-            >>> import narwhals as nw
-            >>> dates = [
-            ...     datetime(2023, 5, 21, 12, 55, 10, 400000),
-            ...     datetime(2023, 5, 21, 12, 55, 10, 600000),
-            ...     datetime(2023, 5, 21, 12, 55, 10, 800000),
-            ...     datetime(2023, 5, 21, 12, 55, 11, 0),
-            ...     datetime(2023, 5, 21, 12, 55, 11, 200000)
-            ... ]
+            Examples:
+                >>> import pandas as pd
+                >>> import polars as pl
+                >>> from datetime import datetime
+                >>> import narwhals as nw
+                >>> dates = [
+                ...     datetime(2023, 5, 21, 12, 55, 10, 400000),
+                ...     datetime(2023, 5, 21, 12, 55, 10, 600000),
+                ...     datetime(2023, 5, 21, 12, 55, 10, 800000),
+                ...     datetime(2023, 5, 21, 12, 55, 11, 0),
+                ...     datetime(2023, 5, 21, 12, 55, 11, 200000)
+                ... ]
 
-            >>> s_pd = pd.Series(dates)
-            >>> s_pl = pl.Series(dates)
+                >>> s_pd = pd.Series(dates)
+                >>> s_pl = pl.Series(dates)
 
-            We define a library agnostic function:
+                We define a library agnostic function:
 
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.dt.millisecond().alias("datetime")
-            ...     return nw.to_native(s)
+                >>> def func(s_any):
+                ...     s = nw.from_native(s_any, series_only=True)
+                ...     s = s.dt.millisecond().alias("datetime")
+                ...     return nw.to_native(s)
 
-            We can then pass either pandas or Polars to `func`:
+                We can then pass either pandas or Polars to `func`:
 
-            >>> func(s_pd)
-            0    400
-            1    600
-            2    800
-            3      0
-            4    200
-            Name: datetime, dtype: int...
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (5,)
-            Series: 'datetime' [i32]
-            [
-                400
-                600
-                800
-                0
-                200
-            ]
-        """
-        return self._series.__class__(self._series._series.dt.millisecond())
+                >>> func(s_pd)
+                0    400
+                1    600
+                2    800
+                3      0
+                4    200
+                Name: datetime, dtype: int...
+                >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+                shape: (5,)
+                Series: 'datetime' [i32]
+                [
+                    400
+                    600
+                    800
+                    0
+                    200
+                ]
+            """
+            return self._series.__class__(self._series._series.dt.millisecond())
 
     def microsecond(self) -> Series:
         """
