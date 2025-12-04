@@ -308,7 +308,6 @@ def horizontal_concat(dfs: list[Any], implementation: str) -> Any:
             return pd.concat(dfs, axis=1, copy=False)
         return pd.concat(dfs, axis=1)  # pragma: no cover
     if implementation == "cudf":  # pragma: no cover
-        cudf = get_cudf()
 
         return cudf.concat(dfs, axis=1)
     if implementation == "modin":  # pragma: no cover
@@ -316,7 +315,7 @@ def horizontal_concat(dfs: list[Any], implementation: str) -> Any:
 
         return mpd.concat(dfs, axis=1)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def vertical_concat(dfs: list[Any], implementation: str) -> Any:
