@@ -107,7 +107,8 @@ class PandasExpr:
     def __radd__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__radd__", other=other)
 
-    def __sub__(self, other: PandasExpr | Any) -> Self:
+    def __sub__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__sub__", other=other)
 
     def __rsub__(self, other: Any) -> Self:
@@ -177,16 +178,21 @@ class PandasExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
-        )
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """TODO: Implement this function"""
+        if closed == 'both':
+            return (self.__ge__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'left':
+            return (self.__ge__(lower_bound)).__and__(self.__lt__(upper_bound))
+        elif closed == 'right':
+            return (self.__gt__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'neither':
+            return (self.__gt__(lower_bound)).__and__(self.__lt__(upper_bound))
+        else:
+            raise ValueError(
+                "closed must be one of 'both', 'left', 'right', 'neither'"
+            )
 
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
@@ -260,7 +266,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
