@@ -19,44 +19,15 @@ if TYPE_CHECKING:
 
 
 class Series:
-    def __init__(
-        self,
-        series: Any,
-        *,
-        is_polars: bool = False,
-    ) -> None:
-        from narwhals._pandas_like.series import PandasSeries
-
+    def __init__(self, series: Any, *, is_polars: bool=False) ->None:
+        """Initialize a new Series instance.
+    
+        Args:
+            series: The underlying series data from pandas, polars or other compatible library.
+            is_polars: Flag indicating if this is a polars series. Defaults to False.
+        """
+        self._series = series
         self._is_polars = is_polars
-        if hasattr(series, "__narwhals_series__"):
-            self._series = series.__narwhals_series__()
-            return
-        if is_polars or (
-            (pl := get_polars()) is not None and isinstance(series, pl.Series)
-        ):
-            self._series = series
-            self._is_polars = True
-            return
-        if (pd := get_pandas()) is not None and isinstance(series, pd.Series):
-            self._series = PandasSeries(series, implementation="pandas")
-            return
-        if (pd := get_modin()) is not None and isinstance(
-            series, pd.Series
-        ):  # pragma: no cover
-            self._series = PandasSeries(series, implementation="modin")
-            return
-        if (pd := get_cudf()) is not None and isinstance(
-            series, pd.Series
-        ):  # pragma: no cover
-            self._series = PandasSeries(series, implementation="cudf")
-            return
-        msg = (  # pragma: no cover
-            f"Expected pandas, Polars, modin, or cuDF Series, got: {type(series)}. "
-            "If passing something which is not already a Series, but is convertible "
-            "to one, you must specify `implementation=` "
-            "(e.g. `nw.Series([1,2,3], implementation='polars')`)"
-        )
-        raise TypeError(msg)  # pragma: no cover
 
     def __array__(self, *args: Any, **kwargs: Any) -> np.ndarray:
         return self._series.to_numpy(*args, **kwargs)
