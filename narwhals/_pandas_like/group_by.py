@@ -37,35 +37,20 @@ class PandasGroupBy:
             as_index=True,
         )
 
-    def agg(
-        self,
-        *aggs: IntoPandasExpr | Iterable[IntoPandasExpr],
-        **named_aggs: IntoPandasExpr,
-    ) -> PandasDataFrame:
-        exprs = parse_into_exprs(
-            self._df._implementation,
+    def agg(self, *aggs: (IntoPandasExpr | Iterable[IntoPandasExpr]), **
+        named_aggs: IntoPandasExpr) ->PandasDataFrame:
+        """TODO: Implement this function"""
+        exprs, output_names = parse_into_exprs(
             *aggs,
             **named_aggs,
         )
-        implementation: str = self._df._implementation
-        output_names: list[str] = copy(self._keys)
-        for expr in exprs:
-            if expr._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in group_by.agg.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
-            output_names.extend(expr._output_names)
-
         return agg_pandas(
             self._grouped,
             exprs,
             self._keys,
             output_names,
             self._from_dataframe,
-            implementation,
+            self._df._implementation,
         )
 
     def _from_dataframe(self, df: PandasDataFrame) -> PandasDataFrame:
