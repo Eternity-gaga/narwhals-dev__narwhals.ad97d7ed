@@ -122,8 +122,10 @@ class PandasSeries:
         return self._name  # type: ignore[no-any-return]
 
     @property
+    @property
     def shape(self) -> tuple[int]:
-        return self._series.shape  # type: ignore[no-any-return]
+        """TODO: Implement this function"""
+        return self._series.shape
 
     @property
     def dtype(self) -> DType:

@@ -302,6 +302,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
@@ -361,6 +362,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "ordinal_day")
 
     def total_minutes(self) -> PandasExpr:
+        """Returns the total number of minutes represented by the duration."""
         return reuse_series_namespace_implementation(self._expr, "dt", "total_minutes")
 
     def total_seconds(self) -> PandasExpr:
