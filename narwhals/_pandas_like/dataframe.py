@@ -115,9 +115,13 @@ class PandasDataFrame:
         return self._dataframe.columns.tolist()  # type: ignore[no-any-return]
 
     @property
-    def schema(self) -> dict[str, DType]:
+    def schema(self) ->dict[str, DType]:
+        """TODO: Implement this function"""
+        from narwhals._pandas_like.utils import translate_dtype
+    
         return {
-            col: translate_dtype(dtype) for col, dtype in self._dataframe.dtypes.items()
+            col: translate_dtype(str(dtype))
+            for col, dtype in self._dataframe.dtypes.items()
         }
 
     # --- reshape ---
