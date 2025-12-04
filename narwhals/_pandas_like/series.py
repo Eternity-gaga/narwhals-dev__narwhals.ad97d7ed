@@ -298,8 +298,9 @@ class PandasSeries:
     # Unary
 
     def __invert__(self: PandasSeries) -> PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        return self._from_series(~ser)
+        return self._from_series(self._rename(ser.__invert__(), ser.name))
 
     # Reductions
 
@@ -466,8 +467,6 @@ class PandasSeries:
         name_ = "index" if self._series.name is None else self._series.name
         val_count = self._series.value_counts(dropna=False, sort=False).reset_index()
         val_count.columns = [name_, "count"]
-        if sort:
-            val_count = val_count.sort_values(name_)
 
         return PandasDataFrame(
             val_count,
