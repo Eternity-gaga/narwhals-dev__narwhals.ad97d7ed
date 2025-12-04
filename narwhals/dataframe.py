@@ -598,59 +598,10 @@ class DataFrame(BaseFrame):
     def with_columns(
         self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
     ) -> Self:
-        r"""
-        Add columns to this DataFrame.
-
-        Added columns will replace existing columns with the same name.
-
-        Arguments:
-            *exprs: Column(s) to add, specified as positional arguments.
-                     Accepts expression input. Strings are parsed as column names, other
-                     non-expression inputs are parsed as literals.
-
-            **named_exprs: Additional columns to add, specified as keyword arguments.
-                            The columns will be renamed to the keyword used.
-
-        Returns:
-            DataFrame: A new DataFrame with the columns added.
-
-        Note:
-            Creating a new DataFrame using this method does not create a new copy of
-            existing data.
-
-        Examples:
-            Pass an expression to add it as a new column.
-
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> df_pl = pl.DataFrame(
-            ...     {
-            ...         "a": [1, 2, 3, 4],
-            ...         "b": [0.5, 4, 10, 13],
-            ...         "c": [True, True, False, True],
-            ...     }
-            ... )
-            >>> df = nw.DataFrame(df_pl)
-            >>> dframe = df.with_columns((nw.col("a") * 2).alias("a*2"))
-            >>> dframe
-            ┌───────────────────────────────────────────────┐
-            | Narwhals DataFrame                            |
-            | Use `narwhals.to_native` to see native output |
-            └───────────────────────────────────────────────┘
-            >>> nw.to_native(dframe)
-            shape: (4, 4)
-            ┌─────┬──────┬───────┬─────┐
-            │ a   ┆ b    ┆ c     ┆ a*2 │
-            │ --- ┆ ---  ┆ ---   ┆ --- │
-            │ i64 ┆ f64  ┆ bool  ┆ i64 │
-            ╞═════╪══════╪═══════╪═════╡
-            │ 1   ┆ 0.5  ┆ true  ┆ 2   │
-            │ 2   ┆ 4.0  ┆ true  ┆ 4   │
-            │ 3   ┆ 10.0 ┆ false ┆ 6   │
-            │ 4   ┆ 13.0 ┆ true  ┆ 8   │
-            └─────┴──────┴───────┴─────┘
-        """
-        return super().with_columns(*exprs, **named_exprs)
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_dataframe(
+            self._dataframe.with_columns(*exprs, **named_exprs),
+        )
 
     def select(
         self,
