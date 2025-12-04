@@ -16,11 +16,10 @@ def get_pandas() -> Any:
     return sys.modules.get("pandas", None)
 
 
-def get_modin() -> Any:  # pragma: no cover
+def get_modin() ->Any:
     """Get modin.pandas module (if already imported - else return None)."""
-    if (modin := sys.modules.get("modin", None)) is not None:
-        return modin.pandas
-    return None
+    """TODO: Implement this function"""
+    return sys.modules.get("modin.pandas", None)
 
 
 def get_cudf() -> Any:
