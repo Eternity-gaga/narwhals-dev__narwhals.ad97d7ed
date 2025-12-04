@@ -203,6 +203,45 @@ class Expr:
         )
 
     def __gt__(self, other: Any) -> Expr:
+        """
+        Compare if the expression is greater than another value or expression.
+
+        Arguments:
+            other: The value or expression to compare with.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df_pd = pd.DataFrame({'a': [1, 2, 3]})
+            >>> df_pl = pl.DataFrame({'a': [1, 2, 3]})
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.select(nw.col('a') > 2)
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+                   a
+            0  False
+            1  False
+            2   True
+            >>> func(df_pl)
+            shape: (3, 1)
+            ┌───────┐
+            │ a     │
+            │ ---   │
+            │ bool  │
+            ╞═══════╡
+            │ false │
+            │ false │
+            │ true  │
+            └───────┘
+        """
         return self.__class__(
             lambda plx: self._call(plx).__gt__(extract_native(plx, other))
         )
