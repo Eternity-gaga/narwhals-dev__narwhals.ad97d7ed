@@ -107,7 +107,8 @@ class PandasExpr:
     def __radd__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__radd__", other=other)
 
-    def __sub__(self, other: PandasExpr | Any) -> Self:
+    def __sub__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__sub__", other=other)
 
     def __rsub__(self, other: Any) -> Self:
