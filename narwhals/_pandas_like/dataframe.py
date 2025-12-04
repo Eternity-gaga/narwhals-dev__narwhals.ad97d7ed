@@ -279,12 +279,9 @@ class PandasDataFrame:
                 return np.hstack([self[col].to_numpy()[:, None] for col in self.columns])
         return self._dataframe.to_numpy()
 
-    def to_pandas(self) -> Any:
-        if self._implementation == "pandas":
-            return self._dataframe
-        if self._implementation == "modin":  # pragma: no cover
-            return self._dataframe._to_pandas()
-        return self._dataframe.to_pandas()  # pragma: no cover
+    def to_pandas(self) ->Any:
+        """TODO: Implement this function"""
+        return self._dataframe
 
     # --- descriptive ---
     def is_duplicated(self: Self) -> PandasSeries:
