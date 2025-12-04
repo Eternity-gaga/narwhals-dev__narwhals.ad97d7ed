@@ -19,23 +19,9 @@ def q2(
 ) -> Any:
     var_1 = 15
     var_2 = "BRASS"
-    var_3 = "EUROPE"
-
-    region_ds = nw.from_native(region_ds_raw)
     nation_ds = nw.from_native(nation_ds_raw)
     supplier_ds = nw.from_native(supplier_ds_raw)
-    part_ds = nw.from_native(part_ds_raw)
     part_supp_ds = nw.from_native(part_supp_ds_raw)
-
-    result_q2 = (
-        part_ds.join(part_supp_ds, left_on="p_partkey", right_on="ps_partkey")
-        .join(supplier_ds, left_on="ps_suppkey", right_on="s_suppkey")
-        .join(nation_ds, left_on="s_nationkey", right_on="n_nationkey")
-        .join(region_ds, left_on="n_regionkey", right_on="r_regionkey")
-        .filter(nw.col("p_size") == var_1)
-        .filter(nw.col("p_type").str.ends_with(var_2))
-        .filter(nw.col("r_name") == var_3)
-    )
 
     final_cols = [
         "s_acctbal",
