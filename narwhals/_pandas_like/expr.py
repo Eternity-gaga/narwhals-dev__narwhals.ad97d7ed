@@ -98,7 +98,8 @@ class PandasExpr:
     def __or__(self, other: PandasExpr | bool | Any) -> Self:
         return reuse_series_implementation(self, "__or__", other=other)
 
-    def __ror__(self, other: Any) -> Self:
+    def __ror__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ror__", other=other)
 
     def __add__(self, other: PandasExpr | Any) -> Self:
@@ -245,27 +246,9 @@ class PandasExpr:
             implementation=self._implementation,
         )
 
-    def over(self, keys: list[str]) -> Self:
-        def func(df: PandasDataFrame) -> list[PandasSeries]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
-            tmp = df.group_by(keys).agg(self)
-            tmp = df.select(keys).join(tmp, how="left", left_on=keys, right_on=keys)
-            return [tmp[name] for name in self._output_names]
-
-        return self.__class__(
-            func,
-            depth=self._depth + 1,
-            function_name=self._function_name + "->over",
-            root_names=self._root_names,
-            output_names=self._output_names,
-            implementation=self._implementation,
-        )
+    def over(self, keys: list[str]) ->Self:
+        """TODO: Implement this function"""
+        return reuse_series_implementation(self, "over", keys=keys)
 
     def is_duplicated(self) -> Self:
         return reuse_series_implementation(self, "is_duplicated")
