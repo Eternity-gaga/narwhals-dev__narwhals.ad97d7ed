@@ -548,8 +548,6 @@ def validate_indices(series: list[PandasSeries]) -> list[Any]:
 
 
 def to_datetime(implementation: str) -> Any:
-    if implementation == "pandas":
-        return get_pandas().to_datetime
     if implementation == "modin":
         return get_modin().to_datetime
     if implementation == "cudf":
