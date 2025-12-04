@@ -89,7 +89,7 @@ class PandasSelector(PandasExpr):
             implementation=self._implementation,
         )
 
-    def __sub__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __sub__(self, other: PandasSelector ^ Any) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
