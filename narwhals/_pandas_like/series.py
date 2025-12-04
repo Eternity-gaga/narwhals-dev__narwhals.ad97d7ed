@@ -240,7 +240,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__sub__(other), ser.name))
 
-    def __rsub__(self, other: Any) -> PandasSeries:
+    def __rsub__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rsub__(other), ser.name))
@@ -250,7 +251,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__mul__(other), ser.name))
 
-    def __rmul__(self, other: Any) -> PandasSeries:
+    def __rmul__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rmul__(other), ser.name))
