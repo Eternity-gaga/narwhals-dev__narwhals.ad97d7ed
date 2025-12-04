@@ -89,25 +89,20 @@ class PandasDataFrame:
     @overload
     def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
 
-    def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
+    def __getitem__(self, item: (str | range | slice)) ->(PandasSeries |
+        PandasDataFrame):
+        """TODO: Implement this function"""
+        from narwhals._pandas_like.series import PandasSeries
+    
         if isinstance(item, str):
-            from narwhals._pandas_like.series import PandasSeries
-
             return PandasSeries(
-                self._dataframe.loc[:, item],
+                self._dataframe[item],
                 implementation=self._implementation,
             )
-
         elif isinstance(item, (range, slice)):
-            from narwhals._pandas_like.dataframe import PandasDataFrame
-
-            return PandasDataFrame(
-                self._dataframe.iloc[item], implementation=self._implementation
-            )
-
-        else:  # pragma: no cover
-            msg = f"Expected str, range or slice, got: {type(item)}"
-            raise TypeError(msg)
+            return self._from_dataframe(self._dataframe.loc[item])
+        else:
+            raise TypeError(f"Expected str, range or slice, got {type(item)}")
 
     # --- properties ---
     @property
