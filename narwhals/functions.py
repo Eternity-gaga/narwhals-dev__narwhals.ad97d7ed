@@ -23,11 +23,9 @@ def concat(
         )
     if not items:
         raise ValueError("No items to concatenate")
-    items = list(items)
     validate_same_library(items)
     validate_laziness(items)
     first_item = items[0]
-    plx = first_item.__narwhals_namespace__()
     return first_item.__class__(
         plx.concat([df._dataframe for df in items], how=how),
         is_polars=first_item._is_polars,
