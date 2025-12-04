@@ -301,12 +301,6 @@ def horizontal_concat(dfs: list[Any], implementation: str) -> Any:
 
     Should be in namespace.
     """
-    if implementation == "pandas":
-        pd = get_pandas()
-
-        if parse_version(pd.__version__) < parse_version("3.0.0"):
-            return pd.concat(dfs, axis=1, copy=False)
-        return pd.concat(dfs, axis=1)  # pragma: no cover
     if implementation == "cudf":  # pragma: no cover
         cudf = get_cudf()
 
@@ -316,7 +310,7 @@ def horizontal_concat(dfs: list[Any], implementation: str) -> Any:
 
         return mpd.concat(dfs, axis=1)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def vertical_concat(dfs: list[Any], implementation: str) -> Any:
