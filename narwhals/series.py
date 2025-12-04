@@ -1118,7 +1118,8 @@ class Series:
     def __eq__(self, other: object) -> Series:  # type: ignore[override]
         return self._from_series(self._series.__eq__(self._extract_native(other)))
 
-    def __ne__(self, other: object) -> Series:  # type: ignore[override]
+    def __ne__(self, other: object) ->Series:
+        """TODO: Implement this function"""
         return self._from_series(self._series.__ne__(self._extract_native(other)))
 
     def __gt__(self, other: Any) -> Series:
