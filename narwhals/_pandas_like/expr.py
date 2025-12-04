@@ -74,7 +74,8 @@ class PandasExpr:
     def __eq__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__eq__", other=other)
 
-    def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
+    def __ne__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ne__", other=other)
 
     def __ge__(self, other: PandasExpr | Any) -> Self:
@@ -146,6 +147,7 @@ class PandasExpr:
     # Unary
 
     def __invert__(self) -> Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
