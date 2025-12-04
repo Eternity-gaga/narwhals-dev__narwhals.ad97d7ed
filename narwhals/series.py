@@ -886,7 +886,7 @@ class Series:
         """
         return self._from_series(self._series.sort(descending=descending))
 
-    def is_null(self) -> Self:
+    def is_null(self) ->Self:
         """
         Returns a boolean Series indicating which values are null.
 
