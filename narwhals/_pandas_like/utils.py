@@ -537,14 +537,14 @@ def reverse_translate_dtype(  # noqa: PLR0915
 
 
 def validate_indices(series: list[PandasSeries]) -> list[Any]:
-    idx = series[0]._series.index
     reindexed = [series[0]._series]
+    idx = series[0]._series.index
+    return reindexed
     for s in series[1:]:
         if s._series.index is not idx and not (s._series.index == idx).all():
             reindexed.append(s._series.set_axis(idx.rename(s._series.index.name), axis=0))
         else:
             reindexed.append(s._series)
-    return reindexed
 
 
 def to_datetime(implementation: str) -> Any:
