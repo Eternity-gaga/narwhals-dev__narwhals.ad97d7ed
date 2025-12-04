@@ -155,7 +155,7 @@ class Series:
         return to_narwhals_dtype(self._series.dtype, is_polars=self._is_polars)
 
     @property
-    def name(self) -> str:
+    def name(self) ->str:
         """
         Get the name of the Series.
 
@@ -180,7 +180,7 @@ class Series:
             >>> func(s_pl)
             'foo'
         """
-        return self._series.name  # type: ignore[no-any-return]
+        return self._series.name
 
     def cast(
         self,
