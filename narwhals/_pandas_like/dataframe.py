@@ -48,9 +48,9 @@ class PandasDataFrame:
     def __narwhals_lazyframe__(self) -> Self:
         return self
 
-    def __narwhals_namespace__(self) -> PandasNamespace:
+    def __narwhals_namespace__(self) ->PandasNamespace:
+        """TODO: Implement this function"""
         from narwhals._pandas_like.namespace import PandasNamespace
-
         return PandasNamespace(self._implementation)
 
     def __native_namespace__(self) -> Any:
