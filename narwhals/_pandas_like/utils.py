@@ -352,24 +352,20 @@ def vertical_concat(dfs: list[Any], implementation: str) -> Any:
     raise TypeError(msg)  # pragma: no cover
 
 
-def series_from_iterable(
-    data: Iterable[Any], name: str, index: Any, implementation: str
-) -> Any:
+def series_from_iterable(data: Iterable[Any], name: str, index: Any,
+    implementation: str) ->Any:
     """Return native series."""
     if implementation == "pandas":
         pd = get_pandas()
-
-        return pd.Series(data, name=name, index=index, copy=False)
-    if implementation == "cudf":  # pragma: no cover
-        cudf = get_cudf()
-
-        return cudf.Series(data, name=name, index=index)
-    if implementation == "modin":  # pragma: no cover
+        return pd.Series(data, index=index, name=name)
+    elif implementation == "modin":
         mpd = get_modin()
-
-        return mpd.Series(data, name=name, index=index)
-    msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+        return mpd.Series(data, index=index, name=name)
+    elif implementation == "cudf":
+        cudf = get_cudf()
+        return cudf.Series(data, index=index, name=name)
+    msg = f"Unknown implementation: {implementation}"
+    raise TypeError(msg)
 
 
 def translate_dtype(dtype: Any) -> DType:
