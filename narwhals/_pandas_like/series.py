@@ -152,7 +152,7 @@ class PandasSeries:
     ) -> PandasSeries:
         ser = self._series
         if closed == "left":
-            res = ser.ge(lower_bound) & ser.lt(upper_bound)
+            pass
         elif closed == "right":
             res = ser.gt(lower_bound) & ser.le(upper_bound)
         elif closed == "none":

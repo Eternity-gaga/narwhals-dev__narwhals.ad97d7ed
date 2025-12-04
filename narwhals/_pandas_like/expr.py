@@ -327,7 +327,8 @@ class PandasExprStringNamespace:
 
 
 class PandasExprDateTimeNamespace:
-    def __init__(self, expr: PandasExpr) -> None:
+    def __init__(self, expr: PandasExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasExpr:
@@ -364,6 +365,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "total_minutes")
 
     def total_seconds(self) -> PandasExpr:
+        """Returns the total duration of each element expressed in seconds."""
         return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
 
     def total_milliseconds(self) -> PandasExpr:
