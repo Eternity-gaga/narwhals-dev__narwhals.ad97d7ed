@@ -151,16 +151,6 @@ class PandasSeries:
         self, lower_bound: Any, upper_bound: Any, closed: str = "both"
     ) -> PandasSeries:
         ser = self._series
-        if closed == "left":
-            res = ser.ge(lower_bound) & ser.lt(upper_bound)
-        elif closed == "right":
-            res = ser.gt(lower_bound) & ser.le(upper_bound)
-        elif closed == "none":
-            res = ser.gt(lower_bound) & ser.lt(upper_bound)
-        elif closed == "both":
-            res = ser.ge(lower_bound) & ser.le(upper_bound)
-        else:  # pragma: no cover
-            raise AssertionError
         return self._from_series(res)
 
     def is_in(self, other: Any) -> PandasSeries:
@@ -431,8 +421,9 @@ class PandasSeries:
         raise AssertionError(msg)
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        return self._from_series(self._series.duplicated(keep=False))
+    def is_duplicated(self: Self) ->Self:
+        """TODO: Implement this function"""
+        return self._from_series(self._series.duplicated())
 
     def is_empty(self: Self) -> bool:
         return self._series.empty  # type: ignore[no-any-return]
