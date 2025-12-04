@@ -1989,7 +1989,7 @@ class ExprDateTimeNamespace:
             We can then pass either pandas or Polars to `func`:
 
             >>> func(df_pd)
-                             datetime  hour  minute  second  microsecond
+                                 datetime  hour  minute  second  microsecond
             0 1978-01-01 01:01:01.000     1       1       1            0
             1 2024-10-13 05:30:14.505     5      30      14       505000
             2 2065-01-01 10:20:30.067    10      20      30        67000
