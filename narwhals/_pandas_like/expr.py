@@ -146,6 +146,7 @@ class PandasExpr:
     # Unary
 
     def __invert__(self) -> Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
@@ -191,7 +192,8 @@ class PandasExpr:
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
 
-    def fill_null(self, value: Any) -> Self:
+    def fill_null(self, value: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "fill_null", value=value)
 
     def is_in(self, other: Any) -> Self:
@@ -255,7 +257,6 @@ class PandasExpr:
                 )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
-            tmp = df.select(keys).join(tmp, how="left", left_on=keys, right_on=keys)
             return [tmp[name] for name in self._output_names]
 
         return self.__class__(
