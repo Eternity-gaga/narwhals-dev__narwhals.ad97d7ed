@@ -1081,7 +1081,7 @@ class Series:
         """
         return self._series.to_numpy()
 
-    def to_pandas(self) -> Any:
+    def to_pandas(self) ->Any:
         """
         Convert to pandas.
 
@@ -1113,7 +1113,9 @@ class Series:
             2    3
             Name: a, dtype: int64
         """
-        return self._series.to_pandas()
+        if self._is_polars:
+            return self._series.to_pandas()
+        return self._series._series
 
     def __eq__(self, other: object) -> Series:  # type: ignore[override]
         return self._from_series(self._series.__eq__(self._extract_native(other)))
