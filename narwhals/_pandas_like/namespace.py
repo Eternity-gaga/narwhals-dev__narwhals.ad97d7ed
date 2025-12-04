@@ -92,15 +92,10 @@ class PandasNamespace:
             *flatten(column_names), implementation=self._implementation
         )
 
-    def all(self) -> PandasExpr:
+    def all(self) ->PandasExpr:
+        """TODO: Implement this function"""
         return PandasExpr(
-            lambda df: [
-                PandasSeries(
-                    df._dataframe.loc[:, column_name],
-                    implementation=self._implementation,
-                )
-                for column_name in df.columns
-            ],
+            lambda df: [PandasSeries(col, implementation=self._implementation) for col in df._dataframe.columns],
             depth=0,
             function_name="all",
             root_names=None,
