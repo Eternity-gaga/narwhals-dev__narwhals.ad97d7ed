@@ -435,7 +435,7 @@ class Series:
         """
         return self._series.sum()
 
-    def std(self, *, ddof: int = 1) -> Any:
+    def std(self, *, ddof: int=1) ->Any:
         """
         Get the standard deviation of this Series.
 
