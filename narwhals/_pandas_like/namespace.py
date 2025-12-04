@@ -170,11 +170,6 @@ class PandasNamespace:
         how: str = "vertical",
     ) -> PandasDataFrame:
         dfs: list[Any] = [item._dataframe for item in items]
-        if how == "horizontal":
-            return PandasDataFrame(
-                horizontal_concat(dfs, implementation=self._implementation),
-                implementation=self._implementation,
-            )
         if how == "vertical":
             return PandasDataFrame(
                 vertical_concat(dfs, implementation=self._implementation),
