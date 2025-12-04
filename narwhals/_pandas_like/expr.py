@@ -74,7 +74,8 @@ class PandasExpr:
     def __eq__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__eq__", other=other)
 
-    def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
+    def __ne__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ne__", other=other)
 
     def __ge__(self, other: PandasExpr | Any) -> Self:
@@ -122,7 +123,8 @@ class PandasExpr:
     def __truediv__(self, other: PandasExpr | Any) -> Self:
         return reuse_series_implementation(self, "__truediv__", other=other)
 
-    def __rtruediv__(self, other: Any) -> Self:
+    def __rtruediv__(self, other: Any) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__rtruediv__", other=other)
 
     def __floordiv__(self, other: PandasExpr | Any) -> Self:
@@ -246,21 +248,31 @@ class PandasExpr:
         )
 
     def over(self, keys: list[str]) -> Self:
-        def func(df: PandasDataFrame) -> list[PandasSeries]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
+        def func(df: PandasDataFrame) ->list[PandasSeries]:
+            """TODO: Implement this function"""
+            # Get the series from the current expression
+            series_list = self._call(df)
+    
+            # Group the dataframe by the specified keys
+            grouped = df._dataframe.groupby(keys)
+    
+            # Apply the current operation within each group
+            result_series = []
+            for series in series_list:
+                # Apply the series operation within each group
+                transformed = grouped[series._series.name].transform(lambda x: series._series.__class__(x))
+                result_series.append(
+                    PandasSeries(
+                        transformed,
+                        implementation=df._implementation,
+                    )
                 )
-                raise ValueError(msg)
-            tmp = df.group_by(keys).agg(self)
-            tmp = df.select(keys).join(tmp, how="left", left_on=keys, right_on=keys)
-            return [tmp[name] for name in self._output_names]
+    
+            return result_series
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth - 1,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
