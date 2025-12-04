@@ -372,13 +372,6 @@ class DataFrame(BaseFrame):
 
             return Series(self._dataframe[item])
 
-        elif isinstance(item, (range, slice)):
-            return DataFrame(self._dataframe[item])
-
-        else:
-            msg = f"Expected str, range or slice, got: {type(item)}"
-            raise TypeError(msg)
-
     def to_dict(self, *, as_series: bool = True) -> dict[str, Any]:
         """
         Convert DataFrame to a dictionary mapping column name to values.
