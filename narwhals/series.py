@@ -1136,7 +1136,15 @@ class Series:
     def __and__(self, other: Any) -> Series:  # pragma: no cover (todo)
         return self._from_series(self._series.__and__(self._extract_native(other)))
 
-    def __or__(self, other: Any) -> Series:  # pragma: no cover (todo)
+    def __or__(self, other: Any) ->Series:
+        """Perform element-wise OR operation between this Series and another Series or scalar value.
+
+        Args:
+            other: Another Series or scalar value to perform OR operation with.
+
+        Returns:
+            A new Series containing the result of the OR operation.
+        """
         return self._from_series(self._series.__or__(self._extract_native(other)))
 
     # unary
