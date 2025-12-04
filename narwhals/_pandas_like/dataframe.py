@@ -152,18 +152,22 @@ class PandasDataFrame:
             )
         )
 
-    def filter(
-        self,
-        *predicates: IntoPandasExpr | Iterable[IntoPandasExpr],
-    ) -> Self:
-        from narwhals._pandas_like.namespace import PandasNamespace
-
-        plx = PandasNamespace(self._implementation)
-        expr = plx.all_horizontal(*predicates)
-        # Safety: all_horizontal's expression only returns a single column.
-        mask = expr._call(self)[0]
-        _mask = validate_dataframe_comparand(self._dataframe.index, mask)
-        return self._from_dataframe(self._dataframe.loc[_mask])
+    def filter(self, *predicates: (IntoPandasExpr | Iterable[IntoPandasExpr])
+        ) ->Self:
+        """Filter rows based on the given predicates."""
+        new_series = evaluate_into_exprs(self, *predicates)
+        if not new_series:
+            return self._from_dataframe(self._dataframe)
+    
+        mask = None
+        for series in new_series:
+            validated_series = validate_dataframe_comparand(self._dataframe.index, series)
+            if mask is None:
+                mask = validated_series
+            else:
+                mask = mask & validated_series
+    
+        return self._from_dataframe(self._dataframe[mask])
 
     def with_columns(
         self,
