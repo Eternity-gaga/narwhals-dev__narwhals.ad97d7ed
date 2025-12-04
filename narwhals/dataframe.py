@@ -361,7 +361,10 @@ class DataFrame(BaseFrame):
         return self._dataframe.shape  # type: ignore[no-any-return]
 
     @overload
-    def __getitem__(self, item: str) -> Series: ...
+    def __getitem__(self, item: str) ->Series:
+        from narwhals.series import Series
+
+        return Series(self._dataframe[item])
 
     @overload
     def __getitem__(self, item: range | slice) -> DataFrame: ...
