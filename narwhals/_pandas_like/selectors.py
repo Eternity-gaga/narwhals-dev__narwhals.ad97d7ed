@@ -108,7 +108,7 @@ class PandasSelector(PandasExpr):
         else:
             return self._to_expr() - other
 
-    def __or__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __or__(self, other: Any | PandasSelector) -> Any | PandasSelector:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
