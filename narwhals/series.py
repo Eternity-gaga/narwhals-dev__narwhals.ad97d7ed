@@ -1115,7 +1115,7 @@ class Series:
         """
         return self._series.to_pandas()
 
-    def __eq__(self, other: object) -> Series:  # type: ignore[override]
+    def __eq__(self, other: object) -> Series:
         return self._from_series(self._series.__eq__(self._extract_native(other)))
 
     def __ne__(self, other: object) -> Series:  # type: ignore[override]
