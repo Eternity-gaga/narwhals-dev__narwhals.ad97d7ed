@@ -1143,7 +1143,7 @@ class Series:
     def __invert__(self) -> Series:
         return self._from_series(self._series.__invert__())
 
-    def filter(self, other: Any) -> Series:
+    def filter(self, other: Any) ->Series:
         """
         Filter elements in the Series based on a condition.
 
