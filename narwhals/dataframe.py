@@ -87,8 +87,10 @@ class BaseFrame:
             for k, v in self._dataframe.schema.items()
         }
 
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        return function(self, *args, **kwargs)
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any
+        ) -> Self:
+        """Apply a function to this DataFrame/LazyFrame."""
+        return self._from_dataframe(function(self, *args, **kwargs))
 
     def with_row_index(self, name: str = "index") -> Self:
         if self._is_polars and parse_version(get_polars().__version__) < parse_version(
