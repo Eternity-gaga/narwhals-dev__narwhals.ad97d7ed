@@ -327,11 +327,8 @@ class PandasSeries:
         ser = self._series
         return ser.mean()
 
-    def std(
-        self,
-        *,
-        ddof: int = 1,
-    ) -> Any:
+    def std(self, *, ddof: int=1) ->Any:
+        """TODO: Implement this function"""
         ser = self._series
         return ser.std(ddof=ddof)
 
