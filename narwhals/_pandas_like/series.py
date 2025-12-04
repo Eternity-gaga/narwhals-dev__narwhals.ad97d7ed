@@ -307,7 +307,8 @@ class PandasSeries:
         ser = self._series
         return ser.any()
 
-    def all(self) -> Any:
+    def all(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._series
         return ser.all()
 
