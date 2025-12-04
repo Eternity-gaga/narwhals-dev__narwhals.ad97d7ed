@@ -104,24 +104,6 @@ def agg_pandas(  # noqa: PLR0913
 
     if all_simple_aggs:
         simple_aggregations: dict[str, tuple[str, str]] = {}
-        for expr in exprs:
-            if expr._depth == 0:
-                # e.g. agg(nw.len())
-                assert expr._output_names is not None
-                function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
-                    expr._function_name, expr._function_name
-                )
-                for output_name in expr._output_names:
-                    simple_aggregations[output_name] = (keys[0], function_name)
-                continue
-
-            # e.g. agg(nw.mean('a'))
-            assert expr._depth == 1
-            assert expr._root_names is not None
-            assert expr._output_names is not None
-            for root_name, output_name in zip(expr._root_names, expr._output_names):
-                name = remove_prefix(expr._function_name, "col->")
-                simple_aggregations[output_name] = (root_name, name)
 
         aggs = collections.defaultdict(list)
         name_mapping = {}
