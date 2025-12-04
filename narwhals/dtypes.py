@@ -84,22 +84,12 @@ def translate_dtype(plx: Any, dtype: DType) -> Any:
         raise TypeError(msg)
     if dtype == Float64:
         return plx.Float64
-    if dtype == Float32:
-        return plx.Float32
     if dtype == Int64:
         return plx.Int64
     if dtype == Int32:
         return plx.Int32
-    if dtype == Int16:
-        return plx.Int16
-    if dtype == Int8:
-        return plx.Int8
-    if dtype == UInt64:
-        return plx.UInt64
     if dtype == UInt32:
         return plx.UInt32
-    if dtype == UInt16:
-        return plx.UInt16
     if dtype == UInt8:
         return plx.UInt8
     if dtype == String:
