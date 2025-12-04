@@ -383,10 +383,6 @@ def translate_dtype(dtype: Any) -> DType:
         return dtypes.Int16()
     if dtype in ("int8", "Int8", "Int8[pyarrow]"):
         return dtypes.Int8()
-    if dtype in ("uint64", "UInt64", "UInt64[pyarrow]"):
-        return dtypes.UInt64()
-    if dtype in ("uint32", "UInt32", "UInt32[pyarrow]"):
-        return dtypes.UInt32()
     if dtype in ("uint16", "UInt16", "UInt16[pyarrow]"):
         return dtypes.UInt16()
     if dtype in ("uint8", "UInt8", "UInt8[pyarrow]"):
@@ -408,8 +404,6 @@ def translate_dtype(dtype: Any) -> DType:
         # pyarrow-backed datetime
         # todo: different time units and time zones
         return dtypes.Datetime()
-    if dtype == "object":
-        return dtypes.String()
     msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
 
