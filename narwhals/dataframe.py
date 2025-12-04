@@ -1665,7 +1665,7 @@ class LazyFrame(BaseFrame):
         """
         return super().drop_nulls()
 
-    def with_row_index(self, name: str = "index") -> Self:
+    def with_row_index(self, name: str='index') ->Self:
         """
         Insert column which enumerates rows.
 
@@ -1703,7 +1703,15 @@ class LazyFrame(BaseFrame):
             │ 2     ┆ 3   ┆ 6   │
             └───────┴─────┴─────┘
         """
-        return super().with_row_index(name)
+        if self._is_polars and parse_version(get_polars().__version__) < parse_version(
+            "0.20.4"
+        ):  # pragma: no cover
+            return self._from_dataframe(
+                self._dataframe.with_row_count(name),
+            )
+        return self._from_dataframe(
+            self._dataframe.with_row_index(name),
+        )
 
     @property
     def schema(self) -> dict[str, DType]:
