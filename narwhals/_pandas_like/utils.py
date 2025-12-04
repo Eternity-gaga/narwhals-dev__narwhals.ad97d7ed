@@ -120,10 +120,6 @@ def parse_into_expr(implementation: str, into_expr: IntoPandasExpr) -> PandasExp
 
     if isinstance(into_expr, PandasExpr):
         return into_expr
-    if isinstance(into_expr, PandasSeries):
-        return plx._create_expr_from_series(into_expr)
-    if isinstance(into_expr, str):
-        return plx.col(into_expr)
     if (np := get_numpy()) is not None and isinstance(into_expr, np.ndarray):
         series = create_native_series(into_expr, implementation=implementation)
         return plx._create_expr_from_series(series)
