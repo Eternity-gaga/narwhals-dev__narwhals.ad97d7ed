@@ -142,67 +142,7 @@ def from_native(
     from narwhals.dataframe import DataFrame
     from narwhals.dataframe import LazyFrame
     from narwhals.series import Series
-
-    if series_only:
-        allow_series = True
-    # todo: raise on invalid combinations
-
-    if (pl := get_polars()) is not None and isinstance(native_dataframe, pl.DataFrame):
-        if series_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `series_only` with polars.DataFrame")
-        return DataFrame(native_dataframe)
-    elif (pl := get_polars()) is not None and isinstance(native_dataframe, pl.LazyFrame):
-        if series_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `series_only` with polars.LazyFrame")
-        if eager_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `eager_only` with polars.LazyFrame")
-        return LazyFrame(native_dataframe)
-    elif (
-        (pd := get_pandas()) is not None
-        and isinstance(native_dataframe, pd.DataFrame)
-        or (mpd := get_modin()) is not None
-        and isinstance(native_dataframe, mpd.DataFrame)
-        or (cudf := get_cudf()) is not None
-        and isinstance(native_dataframe, cudf.DataFrame)
-    ):
-        if series_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `series_only` with dataframe")
-        return DataFrame(native_dataframe)
-    elif hasattr(native_dataframe, "__narwhals_dataframe__"):  # pragma: no cover
-        if series_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `series_only` with dataframe")
-        return DataFrame(native_dataframe.__narwhals_dataframe__())
-    elif hasattr(native_dataframe, "__narwhals_lazyframe__"):  # pragma: no cover
-        if series_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `series_only` with lazyframe")
-        if eager_only:  # pragma: no cover (todo)
-            raise TypeError("Cannot only use `eager_only` with lazyframe")
-        return LazyFrame(native_dataframe.__narwhals_lazyframe__())
-    elif (
-        (pl := get_polars()) is not None
-        and isinstance(native_dataframe, pl.Series)
-        or (pl := get_polars()) is not None
-        and isinstance(native_dataframe, pl.Series)
-        or (
-            (pd := get_pandas()) is not None
-            and isinstance(native_dataframe, pd.Series)
-            or (mpd := get_modin()) is not None
-            and isinstance(native_dataframe, mpd.Series)
-            or (cudf := get_cudf()) is not None
-            and isinstance(native_dataframe, cudf.Series)
-        )
-    ):
-        if not allow_series:  # pragma: no cover (todo)
-            raise TypeError("Please set `allow_series=True`")
-        return Series(native_dataframe)
-    elif hasattr(native_dataframe, "__narwhals_series__"):  # pragma: no cover
-        if not allow_series:  # pragma: no cover (todo)
-            raise TypeError("Please set `allow_series=True`")
-        return Series(native_dataframe.__narwhals_series__())
-    elif strict:  # pragma: no cover
-        msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_dataframe)}"
-        raise TypeError(msg)
-    return native_dataframe  # type: ignore[no-any-return]  # pragma: no cover (todo)
+    return native_dataframe
 
 
 def get_native_namespace(obj: Any) -> Any:
