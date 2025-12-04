@@ -466,7 +466,7 @@ class Series:
         """
         return self._series.std(ddof=ddof)
 
-    def is_in(self, other: Any) -> Self:
+    def is_in(self, other: Any) ->Self:
         """
         Check if the elements of this Series are in the other sequence.
 
@@ -503,7 +503,7 @@ class Series:
                true
             ]
         """
-        return self._from_series(self._series.is_in(self._extract_native(other)))
+        return self._from_series(self._series.is_in(other))
 
     def drop_nulls(self) -> Self:
         """
