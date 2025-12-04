@@ -227,7 +227,7 @@ class Series:
             self._series.cast(translate_dtype(self.__narwhals_namespace__(), dtype))
         )
 
-    def to_frame(self) -> DataFrame:
+    def to_frame(self) ->DataFrame:
         """
         Convert to dataframe.
 
@@ -266,7 +266,6 @@ class Series:
             └─────┘
         """
         from narwhals.dataframe import DataFrame
-
         return DataFrame(self._series.to_frame())
 
     def mean(self) -> Any:
