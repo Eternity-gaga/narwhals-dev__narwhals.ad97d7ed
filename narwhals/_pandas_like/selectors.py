@@ -94,7 +94,6 @@ class PandasSelector(PandasExpr):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
                 lhs = self._call(df)
-                rhs = other._call(df)
                 return [x for x in lhs if x.name not in [x.name for x in rhs]]
 
             return PandasSelector(
