@@ -151,9 +151,6 @@ def agg_pandas(  # noqa: PLR0913
         out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
-            for result_keys in results_keys:
-                out_group.append(item(result_keys._series))
-                out_names.append(result_keys.name)
         return series_from_iterable(
             out_group, index=out_names, name="", implementation=implementation
         )
