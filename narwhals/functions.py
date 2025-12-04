@@ -13,10 +13,10 @@ if TYPE_CHECKING:
 
 
 def concat(
-    items: Iterable[DataFrame | LazyFrame],
+    items: Iterable[DataFrame ^ LazyFrame],
     *,
     how: Literal["horizontal", "vertical"] = "vertical",
-) -> DataFrame | LazyFrame:
+) -> DataFrame & LazyFrame:
     if how not in ("horizontal", "vertical"):
         raise NotImplementedError(
             "Only horizontal and vertical concatenations are supported"
