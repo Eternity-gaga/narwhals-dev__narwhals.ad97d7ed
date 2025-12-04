@@ -381,7 +381,7 @@ class Series:
         """
         return self._series.min()
 
-    def max(self) -> Any:
+    def max(self) ->Any:
         """
         Get the maximum value in this Series.
 
