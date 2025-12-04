@@ -38,19 +38,13 @@ def to_native(
             if narwhals_object._is_polars
             else narwhals_object._dataframe._dataframe
         )
-    if isinstance(narwhals_object, Series):
-        return (
-            narwhals_object._series
-            if narwhals_object._is_polars
-            else narwhals_object._series._series
-        )
 
     if strict:  # pragma: no cover (todo)
         msg = (
             f"Expected Narwhals object, got {type(narwhals_object)}."  # pragma: no cover
         )
         raise TypeError(msg)  # pragma: no cover
-    return narwhals_object  # pragma: no cover (todo)
+    return narwhals_object
 
 
 @overload
