@@ -61,23 +61,15 @@ class BaseFrame:
         return args, kwargs
 
     def _extract_native(self, arg: Any) -> Any:
-        from narwhals.expression import Expr
-        from narwhals.series import Series
-
-        if isinstance(arg, BaseFrame):
-            return arg._dataframe
-        if isinstance(arg, Series):
-            return arg._series
-        if isinstance(arg, Expr):
-            return arg._call(self.__narwhals_namespace__())
-        if get_polars() is not None and "polars" in str(type(arg)):
-            msg = (
-                f"Expected Narwhals object, got: {type(arg)}.\n\n"
-                "Perhaps you:\n"
-                "- Forgot a `nw.from_native` somewhere?\n"
-                "- Used `pl.col` instead of `nw.col`?"
-            )
-            raise TypeError(msg)
+        """Extract the native underlying dataframe/series from the input argument."""
+        if hasattr(arg, "__narwhals_dataframe__"):
+            return arg.__narwhals_dataframe__()
+        if hasattr(arg, "__narwhals_lazyframe__"):
+            return arg.__narwhals_lazyframe__()
+        if hasattr(arg, "__narwhals_series__"):
+            return arg.__narwhals_series__()
+        if (pl := get_polars()) is not None and isinstance(arg, (pl.DataFrame, pl.LazyFrame, pl.Series)):
+            return arg
         return arg
 
     @property
