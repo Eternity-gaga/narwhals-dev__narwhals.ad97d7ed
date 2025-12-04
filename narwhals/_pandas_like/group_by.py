@@ -94,7 +94,6 @@ def agg_pandas(  # noqa: PLR0913
     - https://github.com/rapidsai/cudf/issues/15118
     - https://github.com/rapidsai/cudf/issues/15084
     """
-    pd = get_pandas()
 
     all_simple_aggs = True
     for expr in exprs:
@@ -122,12 +121,8 @@ def agg_pandas(  # noqa: PLR0913
             for root_name, output_name in zip(expr._root_names, expr._output_names):
                 name = remove_prefix(expr._function_name, "col->")
                 simple_aggregations[output_name] = (root_name, name)
-
-        aggs = collections.defaultdict(list)
-        name_mapping = {}
         for output_name, named_agg in simple_aggregations.items():
             aggs[named_agg[0]].append(named_agg[1])
-            name_mapping[f"{named_agg[0]}_{named_agg[1]}"] = output_name
         try:
             result_simple = grouped.agg(aggs)
         except AttributeError as exc:
@@ -135,7 +130,6 @@ def agg_pandas(  # noqa: PLR0913
                 "Failed to aggregated - does your aggregation function return a scalar?"
             ) from exc
         result_simple.columns = [f"{a}_{b}" for a, b in result_simple.columns]
-        result_simple = result_simple.rename(columns=name_mapping).reset_index()
         return from_dataframe(result_simple.loc[:, output_names])
 
     warnings.warn(
@@ -147,7 +141,6 @@ def agg_pandas(  # noqa: PLR0913
     )
 
     def func(df: Any) -> Any:
-        out_group = []
         out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
@@ -162,11 +155,11 @@ def agg_pandas(  # noqa: PLR0913
         pd = get_pandas()
 
         if parse_version(pd.__version__) < parse_version("2.2.0"):  # pragma: no cover
-            result_complex = grouped.apply(func)
+            pass
         else:
             result_complex = grouped.apply(func, include_groups=False)
     else:  # pragma: no cover
-        result_complex = grouped.apply(func)
+        pass
 
     result = result_complex.reset_index()
     return from_dataframe(result.loc[:, output_names])
