@@ -102,42 +102,6 @@ def agg_pandas(  # noqa: PLR0913
             all_simple_aggs = False
             break
 
-    if all_simple_aggs:
-        simple_aggregations: dict[str, tuple[str, str]] = {}
-        for expr in exprs:
-            if expr._depth == 0:
-                # e.g. agg(nw.len())
-                assert expr._output_names is not None
-                function_name = POLARS_TO_PANDAS_AGGREGATIONS.get(
-                    expr._function_name, expr._function_name
-                )
-                for output_name in expr._output_names:
-                    simple_aggregations[output_name] = (keys[0], function_name)
-                continue
-
-            # e.g. agg(nw.mean('a'))
-            assert expr._depth == 1
-            assert expr._root_names is not None
-            assert expr._output_names is not None
-            for root_name, output_name in zip(expr._root_names, expr._output_names):
-                name = remove_prefix(expr._function_name, "col->")
-                simple_aggregations[output_name] = (root_name, name)
-
-        aggs = collections.defaultdict(list)
-        name_mapping = {}
-        for output_name, named_agg in simple_aggregations.items():
-            aggs[named_agg[0]].append(named_agg[1])
-            name_mapping[f"{named_agg[0]}_{named_agg[1]}"] = output_name
-        try:
-            result_simple = grouped.agg(aggs)
-        except AttributeError as exc:
-            raise RuntimeError(
-                "Failed to aggregated - does your aggregation function return a scalar?"
-            ) from exc
-        result_simple.columns = [f"{a}_{b}" for a, b in result_simple.columns]
-        result_simple = result_simple.rename(columns=name_mapping).reset_index()
-        return from_dataframe(result_simple.loc[:, output_names])
-
     warnings.warn(
         "Found complex group-by expression, which can't be expressed efficiently with the "
         "pandas API. If you can, please rewrite your query such that group-by aggregations "
@@ -157,16 +121,6 @@ def agg_pandas(  # noqa: PLR0913
         return series_from_iterable(
             out_group, index=out_names, name="", implementation=implementation
         )
-
-    if implementation == "pandas":
-        pd = get_pandas()
-
-        if parse_version(pd.__version__) < parse_version("2.2.0"):  # pragma: no cover
-            result_complex = grouped.apply(func)
-        else:
-            result_complex = grouped.apply(func, include_groups=False)
-    else:  # pragma: no cover
-        result_complex = grouped.apply(func)
 
     result = result_complex.reset_index()
     return from_dataframe(result.loc[:, output_names])
