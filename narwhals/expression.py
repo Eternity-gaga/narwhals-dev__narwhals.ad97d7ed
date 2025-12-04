@@ -31,7 +31,7 @@ class Expr:
         self._call = call
 
     # --- convert ---
-    def alias(self, name: str) -> Expr:
+    def alias(self, name: str) ->Expr:
         """
         Rename the expression.
 
