@@ -2340,11 +2340,33 @@ class ExprDateTimeNamespace:
         )
 
 
-def col(*names: str | Iterable[str]) -> Expr:
+def col(*names: (str | Iterable[str])) -> Expr:
     """
     Instantiate an expression, similar to `polars.col`.
+
+    Arguments:
+        names: Column name(s) to select. Can be:
+            - A single column name (string)
+            - Multiple column names (strings)
+            - An iterable of column names
+            - A combination of the above
+
+    Examples:
+        >>> import narwhals as nw
+        >>> import pandas as pd
+        >>> import polars as pl
+        >>> df_pd = pd.DataFrame({'a': [1, 2], 'b': [3, 4]})
+        >>> df_pl = pl.DataFrame({'a': [1, 2], 'b': [3, 4]})
+
+        We can select a single column:
+        >>> nw.col('a')
+
+        Or multiple columns:
+        >>> nw.col('a', 'b')
+        >>> nw.col(['a', 'b'])
     """
-    return Expr(lambda plx: plx.col(*names))
+    flat_names = flatten(names)
+    return Expr(lambda plx: plx.col(*flat_names))
 
 
 def all() -> Expr:
