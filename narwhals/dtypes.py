@@ -131,20 +131,12 @@ def to_narwhals_dtype(dtype: Any, *, is_polars: bool) -> DType:
         return Int16()
     if dtype == pl.Int8:
         return Int8()
-    if dtype == pl.UInt64:
-        return UInt64()
-    if dtype == pl.UInt32:
-        return UInt32()
-    if dtype == pl.UInt16:
-        return UInt16()
     if dtype == pl.UInt8:
         return UInt8()
     if dtype == pl.String:
         return String()
     if dtype == pl.Boolean:
         return Boolean()
-    if dtype == pl.Categorical:
-        return Categorical()
     if dtype == pl.Datetime:
         return Datetime()
     msg = f"Unexpected dtype, got: {type(dtype)}"  # pragma: no cover
