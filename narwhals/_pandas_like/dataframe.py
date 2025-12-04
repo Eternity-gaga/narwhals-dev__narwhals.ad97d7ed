@@ -89,7 +89,7 @@ class PandasDataFrame:
     @overload
     def __getitem__(self, item: range | slice) -> PandasDataFrame: ...
 
-    def __getitem__(self, item: str | range | slice) -> PandasSeries | PandasDataFrame:
+    def __getitem__(self, item: str | range | slice) -> PandasDataFrame | PandasSeries:
         if isinstance(item, str):
             from narwhals._pandas_like.series import PandasSeries
 
