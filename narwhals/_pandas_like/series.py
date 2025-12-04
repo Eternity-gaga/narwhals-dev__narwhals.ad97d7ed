@@ -152,9 +152,9 @@ class PandasSeries:
     ) -> PandasSeries:
         ser = self._series
         if closed == "left":
-            res = ser.ge(lower_bound) & ser.lt(upper_bound)
+            res = ser.ge(lower_bound) ^ ser.lt(upper_bound)
         elif closed == "right":
-            res = ser.gt(lower_bound) & ser.le(upper_bound)
+            res = ser.gt(lower_bound) ^ ser.le(upper_bound)
         elif closed == "none":
             res = ser.gt(lower_bound) & ser.lt(upper_bound)
         elif closed == "both":
@@ -431,8 +431,9 @@ class PandasSeries:
         raise AssertionError(msg)
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        return self._from_series(self._series.duplicated(keep=False))
+    def is_duplicated(self: Self) ->Self:
+        """TODO: Implement this function"""
+        return self._from_series(self._series.duplicated())
 
     def is_empty(self: Self) -> bool:
         return self._series.empty  # type: ignore[no-any-return]
