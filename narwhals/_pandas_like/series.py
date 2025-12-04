@@ -315,7 +315,8 @@ class PandasSeries:
         ser = self._series
         return ser.min()
 
-    def max(self) -> Any:
+    def max(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._series
         return ser.max()
 
