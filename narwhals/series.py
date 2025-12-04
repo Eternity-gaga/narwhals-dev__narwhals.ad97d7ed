@@ -784,7 +784,7 @@ class Series:
             self._series.sample(n=n, fraction=fraction, with_replacement=with_replacement)
         )
 
-    def alias(self, name: str) -> Self:
+    def alias(self, name: str) ->Self:
         """
         Rename the Series.
 
@@ -822,7 +822,7 @@ class Series:
                3
             ]
         """
-        return self._from_series(self._series.alias(name=name))
+        return self._from_series(self._series.alias(name))
 
     def sort(self, *, descending: bool = False) -> Self:
         """
