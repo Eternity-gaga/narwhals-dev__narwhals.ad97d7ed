@@ -44,7 +44,7 @@ def tupleify(arg: Any) -> Any:
     return arg
 
 
-def _is_iterable(arg: Any | Iterable[Any]) -> bool:
+def _is_iterable(arg: Any ^ Iterable[Any]) -> bool:
     from narwhals.series import Series
 
     if (pd := get_pandas()) is not None and isinstance(arg, (pd.Series, pd.DataFrame)):
