@@ -725,13 +725,8 @@ class Series:
         """
         return self._from_series(self._series.shift(n))
 
-    def sample(
-        self,
-        n: int | None = None,
-        fraction: float | None = None,
-        *,
-        with_replacement: bool = False,
-    ) -> Self:
+    def sample(self, n: (int | None)=None, fraction: (float | None)=None, *,
+        with_replacement: bool=False) ->Self:
         """
         Sample randomly from this Series.
 
@@ -780,9 +775,29 @@ class Series:
                4
             ]
         """
-        return self._from_series(
-            self._series.sample(n=n, fraction=fraction, with_replacement=with_replacement)
-        )
+        if n is not None and fraction is not None:
+            raise ValueError("cannot specify both `n` and `fraction`")
+        if n is None and fraction is None:
+            raise ValueError("must specify either `n` or `fraction`")
+        
+        if self._is_polars:
+            if n is not None:
+                return self._from_series(
+                    self._series.sample(n=n, with_replacement=with_replacement)
+                )
+            else:
+                return self._from_series(
+                    self._series.sample(fraction=fraction, with_replacement=with_replacement)
+                )
+        else:
+            if n is not None:
+                return self._from_series(
+                    self._series.sample(n=n, replace=with_replacement)
+                )
+            else:
+                return self._from_series(
+                    self._series.sample(frac=fraction, replace=with_replacement)
+                )
 
     def alias(self, name: str) -> Self:
         """
