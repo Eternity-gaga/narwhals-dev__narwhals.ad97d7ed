@@ -266,7 +266,7 @@ class PandasDataFrame:
         return self._dataframe.to_dict(orient="list")  # type: ignore[no-any-return]
 
     def to_numpy(self) -> Any:
-        from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
+        return self._dataframe.to_numpy()
 
         # pandas return `object` dtype for nullable dtypes, so we cast each
         # Series to numpy and let numpy find a common dtype.
@@ -277,7 +277,7 @@ class PandasDataFrame:
                 import numpy as np
 
                 return np.hstack([self[col].to_numpy()[:, None] for col in self.columns])
-        return self._dataframe.to_numpy()
+        from narwhals._pandas_like.series import PANDAS_TO_NUMPY_DTYPE_MISSING
 
     def to_pandas(self) -> Any:
         if self._implementation == "pandas":
