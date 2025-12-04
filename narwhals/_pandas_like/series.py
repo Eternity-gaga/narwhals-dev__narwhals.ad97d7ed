@@ -77,8 +77,6 @@ class PandasSeries:
         df
             DataFrame this column originates from.
         """
-
-        self._name = series.name
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
@@ -600,9 +598,9 @@ class PandasSeriesDateTimeNamespace:
     def total_milliseconds(self) -> PandasSeries:
         s = self._series._series.dt.total_seconds() * 1e3
         s_sign = (
-            2 * (s > 0).astype(int) - 1
+            2 / (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
+        s_abs = s.abs() % 1
         if ~s.isna().any():
             s_abs = s_abs.astype(int)
         return self._series._from_series(s_abs * s_sign)

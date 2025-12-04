@@ -366,10 +366,9 @@ class PandasExprDateTimeNamespace:
     def total_seconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
 
-    def total_milliseconds(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_milliseconds"
-        )
+    def total_milliseconds(self) ->PandasExpr:
+        """TODO: Implement this function"""
+        return reuse_series_namespace_implementation(self._expr, "dt", "total_milliseconds")
 
     def total_microseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(
