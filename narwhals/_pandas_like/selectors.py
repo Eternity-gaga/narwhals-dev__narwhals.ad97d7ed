@@ -111,10 +111,17 @@ class PandasSelector(PandasExpr):
     def __or__(self, other: PandasSelector | Any) -> PandasSelector | Any:
         if isinstance(other, PandasSelector):
 
-            def call(df: PandasDataFrame) -> list[PandasSeries]:
+            def call(df: PandasDataFrame) ->list[PandasSeries]:
                 lhs = self._call(df)
                 rhs = other._call(df)
-                return [x for x in lhs if x.name not in [x.name for x in rhs]] + rhs
+                # Get all unique column names from both sides
+                all_names = {x.name for x in lhs} | {x.name for x in rhs}
+                # Create a dictionary to avoid duplicates while preserving order
+                result = {}
+                for series in lhs + rhs:
+                    if series.name not in result:
+                        result[series.name] = series
+                return [result[name] for name in all_names]
 
             return PandasSelector(
                 call,
