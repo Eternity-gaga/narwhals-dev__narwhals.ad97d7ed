@@ -134,26 +134,6 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame) -> T:
 
     lhs_any = cast(Any, lhs)
     rhs_any = cast(Any, rhs)
-    if isinstance(getattr(lhs_any, "_dataframe", None), PandasDataFrame) and isinstance(
-        getattr(rhs_any, "_dataframe", None), PandasDataFrame
-    ):
-        _validate_index(lhs_any._dataframe._dataframe.index)
-        _validate_index(rhs_any._dataframe._dataframe.index)
-        return DataFrame(  # type: ignore[return-value]
-            lhs_any._dataframe._from_dataframe(
-                lhs_any._dataframe._dataframe.loc[rhs_any._dataframe._dataframe.index]
-            )
-        )
-    if isinstance(getattr(lhs_any, "_dataframe", None), PandasDataFrame) and isinstance(
-        getattr(rhs_any, "_series", None), PandasSeries
-    ):
-        _validate_index(lhs_any._dataframe._dataframe.index)
-        _validate_index(rhs_any._series._series.index)
-        return DataFrame(  # type: ignore[return-value]
-            lhs_any._dataframe._from_dataframe(
-                lhs_any._dataframe._dataframe.loc[rhs_any._series._series.index]
-            )
-        )
     if isinstance(getattr(lhs_any, "_series", None), PandasSeries) and isinstance(
         getattr(rhs_any, "_dataframe", None), PandasDataFrame
     ):
@@ -162,16 +142,6 @@ def maybe_align_index(lhs: T, rhs: Series | BaseFrame) -> T:
         return Series(  # type: ignore[return-value]
             lhs_any._series._from_series(
                 lhs_any._series._series.loc[rhs_any._dataframe._dataframe.index]
-            )
-        )
-    if isinstance(getattr(lhs_any, "_series", None), PandasSeries) and isinstance(
-        getattr(rhs_any, "_series", None), PandasSeries
-    ):
-        _validate_index(lhs_any._series._series.index)
-        _validate_index(rhs_any._series._series.index)
-        return Series(  # type: ignore[return-value]
-            lhs_any._series._from_series(
-                lhs_any._series._series.loc[rhs_any._series._series.index]
             )
         )
     if len(lhs_any) != len(rhs_any):
