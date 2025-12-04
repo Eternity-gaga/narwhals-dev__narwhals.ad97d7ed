@@ -42,11 +42,6 @@ class PandasGroupBy:
         *aggs: IntoPandasExpr | Iterable[IntoPandasExpr],
         **named_aggs: IntoPandasExpr,
     ) -> PandasDataFrame:
-        exprs = parse_into_exprs(
-            self._df._implementation,
-            *aggs,
-            **named_aggs,
-        )
         implementation: str = self._df._implementation
         output_names: list[str] = copy(self._keys)
         for expr in exprs:
