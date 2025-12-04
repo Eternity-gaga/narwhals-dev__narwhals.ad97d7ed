@@ -53,15 +53,16 @@ class PandasDataFrame:
 
         return PandasNamespace(self._implementation)
 
-    def __native_namespace__(self) -> Any:
+    def __native_namespace__(self) ->Any:
+        """TODO: Implement this function"""
         if self._implementation == "pandas":
             return get_pandas()
-        if self._implementation == "modin":  # pragma: no cover
+        elif self._implementation == "modin":
             return get_modin()
-        if self._implementation == "cudf":  # pragma: no cover
+        elif self._implementation == "cudf":
             return get_cudf()
-        msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
-        raise AssertionError(msg)
+        else:
+            raise ValueError(f"Unknown implementation: {self._implementation}")
 
     def __len__(self) -> int:
         return len(self._dataframe)
