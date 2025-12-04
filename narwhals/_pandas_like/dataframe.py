@@ -66,16 +66,25 @@ class PandasDataFrame:
     def __len__(self) -> int:
         return len(self._dataframe)
 
-    def _validate_columns(self, columns: Sequence[str]) -> None:
-        if len(columns) != len(set(columns)):
-            counter = collections.Counter(columns)
-            for col, count in counter.items():
-                if count > 1:
-                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
-                    raise ValueError(
-                        msg,
-                    )
-            raise AssertionError("Pls report bug")
+    def _validate_columns(self, columns: Sequence[str]) ->None:
+        """Validate that column names meet requirements:
+        - All must be strings
+        - No duplicates
+        - No empty strings
+        """
+        # Check all elements are strings
+        if not all(isinstance(col, str) for col in columns):
+            raise ValueError("All column names must be strings")
+    
+        # Check for duplicates
+        counts = collections.Counter(columns)
+        duplicates = [col for col, count in counts.items() if count > 1]
+        if duplicates:
+            raise ValueError(f"Duplicate column names found: {duplicates}")
+    
+        # Check for empty strings
+        if any(col == "" for col in columns):
+            raise ValueError("Column names cannot be empty strings")
 
     def _from_dataframe(self, df: Any) -> Self:
         return self.__class__(
