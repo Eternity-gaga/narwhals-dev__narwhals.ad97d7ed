@@ -1487,7 +1487,7 @@ class ExprStringNamespace:
             lambda plx: self._expr._call(plx).str.ends_with(suffix)
         )
 
-    def head(self, n: int = 5) -> Expr:
+    def head(self, n: int=5) ->Expr:
         """
         Take the first n elements of each string.
 
@@ -1530,13 +1530,9 @@ class ExprStringNamespace:
             │ zukkyun   ┆ zukky       │
             └───────────┴─────────────┘
         """
-
-        def func(plx: Any) -> Any:
-            if plx is get_polars():
-                return self._expr._call(plx).str.slice(0, n)
-            return self._expr._call(plx).str.head(n)
-
-        return self._expr.__class__(func)
+        return self._expr.__class__(
+            lambda plx: self._expr._call(plx).str.head(n)
+        )
 
     def to_datetime(self, format: str) -> Expr:  # noqa: A002
         """
