@@ -147,16 +147,23 @@ def agg_pandas(  # noqa: PLR0913
     )
 
     def func(df: Any) -> Any:
-        out_group = []
-        out_names = []
+        """TODO: Implement this function"""
+        pd = get_pandas()
+        results = {}
         for expr in exprs:
-            results_keys = expr._call(from_dataframe(df))
-            for result_keys in results_keys:
-                out_group.append(item(result_keys._series))
-                out_names.append(result_keys.name)
-        return series_from_iterable(
-            out_group, index=out_names, name="", implementation=implementation
-        )
+            if expr._depth == 0:
+                # Root-level operation like nw.len()
+                result = expr._evaluate(None)
+                if expr._output_names is not None:
+                    for output_name in expr._output_names:
+                        results[output_name] = item(result)
+            else:
+                # Column operation
+                result = expr._evaluate(df)
+                if expr._output_names is not None:
+                    for output_name in expr._output_names:
+                        results[output_name] = item(result)
+        return pd.Series(results)
 
     if implementation == "pandas":
         pd = get_pandas()
