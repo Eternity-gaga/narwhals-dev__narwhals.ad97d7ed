@@ -221,8 +221,8 @@ class PandasDataFrame:
         other: Self,
         *,
         how: Literal["left", "inner", "outer"] = "inner",
-        left_on: str | list[str],
-        right_on: str | list[str],
+        left_on: list[str] | str,
+        right_on: list[str] | str,
     ) -> Self:
         if isinstance(left_on, str):
             left_on = [left_on]
