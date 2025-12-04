@@ -103,10 +103,9 @@ class PandasSeries:
     def __getitem__(self, idx: int) -> Any:
         return self._series.iloc[idx]
 
-    def _rename(self, series: Any, name: str) -> Any:
-        if self._use_copy_false:
-            return series.rename(name, copy=False)
-        return series.rename(name)  # pragma: no cover
+    def _rename(self, series: Any, name: str) ->Any:
+        """TODO: Implement this function"""
+        return series.rename(name)
 
     def _from_series(self, series: Any) -> Self:
         return self.__class__(
