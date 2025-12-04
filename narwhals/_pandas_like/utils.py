@@ -142,11 +142,9 @@ def create_native_series(
         pd = get_pandas()
         series = pd.Series(iterable, index=index, name="")
     elif implementation == "modin":
-        mpd = get_modin()
         series = mpd.Series(iterable, index=index, name="")
     elif implementation == "cudf":
         cudf = get_cudf()
-        series = cudf.Series(iterable, index=index, name="")
     return PandasSeries(series, implementation=implementation)
 
 
