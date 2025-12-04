@@ -334,12 +334,6 @@ def vertical_concat(dfs: list[Any], implementation: str) -> Any:
         if cols_current != cols:
             msg = "unable to vstack, column names don't match"
             raise TypeError(msg)
-    if implementation == "pandas":
-        pd = get_pandas()
-
-        if parse_version(pd.__version__) < parse_version("3.0.0"):
-            return pd.concat(dfs, axis=0, copy=False)
-        return pd.concat(dfs, axis=0)  # pragma: no cover
     if implementation == "cudf":  # pragma: no cover
         cudf = get_cudf()
 
@@ -349,7 +343,7 @@ def vertical_concat(dfs: list[Any], implementation: str) -> Any:
 
         return mpd.concat(dfs, axis=0)
     msg = f"Unknown implementation: {implementation}"  # pragma: no cover
-    raise TypeError(msg)  # pragma: no cover
+    raise TypeError(msg)
 
 
 def series_from_iterable(
