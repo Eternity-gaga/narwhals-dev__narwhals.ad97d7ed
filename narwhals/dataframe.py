@@ -366,7 +366,7 @@ class DataFrame(BaseFrame):
     @overload
     def __getitem__(self, item: range | slice) -> DataFrame: ...
 
-    def __getitem__(self, item: str | range | slice) -> Series | DataFrame:
+    def __getitem__(self, item: range | str | slice) -> DataFrame | Series:
         if isinstance(item, str):
             from narwhals.series import Series
 
