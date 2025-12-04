@@ -77,7 +77,9 @@ class PandasGroupBy:
         )
 
     def __iter__(self) -> Iterator[tuple[Any, PandasDataFrame]]:
-        return self._grouped.__iter__()  # type: ignore[no-any-return]
+        """Iterate over groupby groups, yielding (group key, PandasDataFrame) tuples."""
+        for group_key, group_data in self._grouped:
+            yield group_key, self._from_dataframe(group_data)
 
 
 def agg_pandas(  # noqa: PLR0913
