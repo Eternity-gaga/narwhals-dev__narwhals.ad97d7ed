@@ -1360,8 +1360,8 @@ class Series:
         """
         return Series(self._series.is_first_distinct())
 
-    def is_last_distinct(self: Self) -> Series:
-        r"""
+    def is_last_distinct(self: Self) ->Series:
+        """
         Return a boolean mask indicating the last occurrence of each distinct value.
 
         Examples:
