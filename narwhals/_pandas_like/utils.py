@@ -162,7 +162,7 @@ def evaluate_into_expr(
 
 def evaluate_into_exprs(
     df: PandasDataFrame,
-    *exprs: IntoPandasExpr | Iterable[IntoPandasExpr],
+    *exprs: Iterable[IntoPandasExpr] | IntoPandasExpr,
     **named_exprs: IntoPandasExpr,
 ) -> list[PandasSeries]:
     """Evaluate each expr into Series."""
