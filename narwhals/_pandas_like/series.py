@@ -77,8 +77,6 @@ class PandasSeries:
         df
             DataFrame this column originates from.
         """
-
-        self._name = series.name
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
@@ -555,7 +553,9 @@ class PandasSeriesDateTimeNamespace:
         )
 
     def microsecond(self) -> PandasSeries:
-        return self._series._from_series(self._series._series.dt.microsecond)
+        return self._series._from_series(
+            self._series._series.dt.microsecond,
+        )
 
     def nanosecond(self) -> PandasSeries:
         return self._series._from_series(
