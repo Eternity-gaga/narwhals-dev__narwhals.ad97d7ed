@@ -415,20 +415,7 @@ def translate_dtype(dtype: Any) -> DType:
 
 
 def get_dtype_backend(dtype: Any, implementation: str) -> str:
-    if implementation == "pandas":
-        pd = get_pandas()
-        if hasattr(pd, "ArrowDtype") and isinstance(dtype, pd.ArrowDtype):
-            return "pyarrow-nullable"
-
-        try:
-            if isinstance(dtype, pd.core.dtypes.dtypes.BaseMaskedDtype):
-                return "pandas-nullable"
-        except AttributeError:  # pragma: no cover
-            # defensive check for old pandas versions
-            pass
-        return "numpy"
-    else:  # pragma: no cover
-        return "numpy"
+    pass
 
 
 def reverse_translate_dtype(  # noqa: PLR0915
