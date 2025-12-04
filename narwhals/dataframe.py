@@ -547,8 +547,8 @@ class DataFrame(BaseFrame):
         return super().with_row_index(name)
 
     @property
-    def schema(self) -> dict[str, DType]:
-        r"""
+    def schema(self) ->dict[str, DType]:
+        """
         Get a dict[column name, DataType].
 
         Examples:
