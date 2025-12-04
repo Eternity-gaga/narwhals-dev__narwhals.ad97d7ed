@@ -82,15 +82,6 @@ class PandasSeries:
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
-        if self._implementation == "pandas":
-            pd = get_pandas()
-
-            if parse_version(pd.__version__) < parse_version("3.0.0"):
-                self._use_copy_false = True
-            else:  # pragma: no cover
-                pass
-        else:  # pragma: no cover
-            pass
 
     def __narwhals_namespace__(self) -> PandasNamespace:
         from narwhals._pandas_like.namespace import PandasNamespace
@@ -356,15 +347,21 @@ class PandasSeries:
         ser = self._series
         return ser.nunique(dropna=False)  # type: ignore[no-any-return]
 
-    def sample(
-        self,
-        n: int | None = None,
-        fraction: float | None = None,
-        *,
-        with_replacement: bool = False,
-    ) -> PandasSeries:
+    def sample(self, n: (int | None)=None, fraction: (float | None)=None, *,
+        with_replacement: bool=False) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        return self._from_series(ser.sample(n=n, frac=fraction, replace=with_replacement))
+        if n is not None and fraction is not None:
+            raise ValueError("Cannot specify both 'n' and 'fraction'")
+        if n is None and fraction is None:
+            raise ValueError("Must specify either 'n' or 'fraction'")
+    
+        if fraction is not None:
+            sampled = ser.sample(frac=fraction, replace=with_replacement)
+        else:
+            sampled = ser.sample(n=n, replace=with_replacement)
+    
+        return self._from_series(sampled)
 
     def cum_sum(self) -> PandasSeries:
         return self._from_series(
