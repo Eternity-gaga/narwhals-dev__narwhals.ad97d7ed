@@ -230,7 +230,6 @@ def reuse_series_implementation(
                 root_names.extend(arg._root_names)
             else:
                 root_names = None
-                output_names = None
                 break
         elif root_names is None:
             output_names = None
