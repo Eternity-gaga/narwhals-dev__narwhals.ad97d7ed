@@ -1663,7 +1663,9 @@ class LazyFrame(BaseFrame):
             │ 1.0 ┆ 1.0 │
             └─────┴─────┘
         """
-        return super().drop_nulls()
+        return self._from_dataframe(
+            self._dataframe.drop_nulls(),
+        )
 
     def with_row_index(self, name: str = "index") -> Self:
         """
