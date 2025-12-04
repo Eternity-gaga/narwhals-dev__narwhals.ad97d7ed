@@ -74,7 +74,8 @@ class PandasExpr:
     def __eq__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__eq__", other=other)
 
-    def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
+    def __ne__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ne__", other=other)
 
     def __ge__(self, other: PandasExpr | Any) -> Self:
@@ -107,7 +108,8 @@ class PandasExpr:
     def __radd__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__radd__", other=other)
 
-    def __sub__(self, other: PandasExpr | Any) -> Self:
+    def __sub__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__sub__", other=other)
 
     def __rsub__(self, other: Any) -> Self:
@@ -260,7 +262,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=1 + self._depth,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -327,7 +329,8 @@ class PandasExprStringNamespace:
 
 
 class PandasExprDateTimeNamespace:
-    def __init__(self, expr: PandasExpr) -> None:
+    def __init__(self, expr: PandasExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasExpr:

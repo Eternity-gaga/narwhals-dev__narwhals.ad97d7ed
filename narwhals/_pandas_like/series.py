@@ -152,7 +152,7 @@ class PandasSeries:
     ) -> PandasSeries:
         ser = self._series
         if closed == "left":
-            res = ser.ge(lower_bound) & ser.lt(upper_bound)
+            pass
         elif closed == "right":
             res = ser.gt(lower_bound) & ser.le(upper_bound)
         elif closed == "none":
@@ -245,7 +245,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rsub__(other), ser.name))
 
-    def __mul__(self, other: Any) -> PandasSeries:
+    def __mul__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__mul__(other), ser.name))
@@ -298,8 +299,9 @@ class PandasSeries:
     # Unary
 
     def __invert__(self: PandasSeries) -> PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        return self._from_series(~ser)
+        return self._from_series(self._rename(ser.__invert__(), ser.name))
 
     # Reductions
 
