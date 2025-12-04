@@ -219,7 +219,8 @@ class PandasExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -260,7 +261,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth - 1,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -302,6 +303,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
