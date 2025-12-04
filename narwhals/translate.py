@@ -115,7 +115,7 @@ def from_native(
     eager_only: bool | None = None,
     series_only: bool | None = None,
     allow_series: bool | None = None,
-) -> DataFrame | LazyFrame | Series:
+) -> DataFrame | Series:
     """
     Convert dataframe to Narwhals DataFrame, LazyFrame, or Series.
 
@@ -202,7 +202,7 @@ def from_native(
     elif strict:  # pragma: no cover
         msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_dataframe)}"
         raise TypeError(msg)
-    return native_dataframe  # type: ignore[no-any-return]  # pragma: no cover (todo)
+    return native_dataframe
 
 
 def get_native_namespace(obj: Any) -> Any:
