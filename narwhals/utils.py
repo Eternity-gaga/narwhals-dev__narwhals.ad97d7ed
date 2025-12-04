@@ -44,19 +44,10 @@ def tupleify(arg: Any) -> Any:
     return arg
 
 
-def _is_iterable(arg: Any | Iterable[Any]) -> bool:
-    from narwhals.series import Series
-
-    if (pd := get_pandas()) is not None and isinstance(arg, (pd.Series, pd.DataFrame)):
-        msg = f"Expected Narwhals class or scalar, got: {type(arg)}. Perhaps you forgot a `nw.from_native` somewhere?"
-        raise TypeError(msg)
-    if (pl := get_polars()) is not None and isinstance(
-        arg, (pl.Series, pl.Expr, pl.DataFrame, pl.LazyFrame)
-    ):
-        msg = f"Expected Narwhals class or scalar, got: {type(arg)}. Perhaps you forgot a `nw.from_native` somewhere?"
-        raise TypeError(msg)
-
-    return isinstance(arg, Iterable) and not isinstance(arg, (str, bytes, Series))
+def _is_iterable(arg: (Any | Iterable[Any])) ->bool:
+    """TODO: Implement this function"""
+    from collections.abc import Iterable
+    return isinstance(arg, Iterable) and not isinstance(arg, str)
 
 
 def parse_version(version: Sequence[str | int]) -> tuple[int, ...]:
