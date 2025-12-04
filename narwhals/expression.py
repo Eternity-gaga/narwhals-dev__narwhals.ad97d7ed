@@ -1335,8 +1335,8 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).null_count())
 
-    def is_first_distinct(self) -> Expr:
-        r"""
+    def is_first_distinct(self) ->Expr:
+        """
         Return a boolean mask indicating the first occurrence of each distinct value.
 
         Examples:
