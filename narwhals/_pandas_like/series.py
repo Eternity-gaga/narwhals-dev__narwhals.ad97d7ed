@@ -352,9 +352,9 @@ class PandasSeries:
         ser = self._series
         return self._from_series(ser.dropna())
 
-    def n_unique(self) -> int:
-        ser = self._series
-        return ser.nunique(dropna=False)  # type: ignore[no-any-return]
+    def n_unique(self) ->int:
+        """TODO: Implement this function"""
+        return self._series.nunique()
 
     def sample(
         self,
