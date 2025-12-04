@@ -148,7 +148,6 @@ def agg_pandas(  # noqa: PLR0913
 
     def func(df: Any) -> Any:
         out_group = []
-        out_names = []
         for expr in exprs:
             results_keys = expr._call(from_dataframe(df))
             for result_keys in results_keys:
@@ -157,6 +156,7 @@ def agg_pandas(  # noqa: PLR0913
         return series_from_iterable(
             out_group, index=out_names, name="", implementation=implementation
         )
+        out_names = []
 
     if implementation == "pandas":
         pd = get_pandas()
