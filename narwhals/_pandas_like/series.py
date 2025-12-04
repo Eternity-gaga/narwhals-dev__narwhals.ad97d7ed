@@ -454,11 +454,6 @@ class PandasSeries:
             msg = f"argument 'descending' should be boolean, found {type(descending)}"
             raise TypeError(msg)
 
-        if descending:
-            return self._series.is_monotonic_decreasing  # type: ignore[no-any-return]
-        else:
-            return self._series.is_monotonic_increasing  # type: ignore[no-any-return]
-
     def value_counts(self: Self, *, sort: bool = False, parallel: bool = False) -> Any:
         """Parallel is unused, exists for compatibility"""
         from narwhals._pandas_like.dataframe import PandasDataFrame
