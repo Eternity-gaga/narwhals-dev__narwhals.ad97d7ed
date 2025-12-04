@@ -129,23 +129,21 @@ class PandasNamespace:
             *column_names, implementation=self._implementation
         ).min()
 
-    def len(self) -> PandasExpr:
+    def len(self) ->PandasExpr:
+        """TODO: Implement this function"""
         return PandasExpr(
             lambda df: [
                 PandasSeries(
-                    series_from_iterable(
-                        [len(df._dataframe)],
-                        name="len",
-                        index=[0],
-                        implementation=self._implementation,
-                    ),
+                    [len(df._dataframe)],
+                    index=[0],
                     implementation=self._implementation,
-                ),
+                    name="len",
+                )
             ],
             depth=0,
             function_name="len",
             root_names=None,
-            output_names=["len"],
+            output_names=None,
             implementation=self._implementation,
         )
 
