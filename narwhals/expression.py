@@ -2400,7 +2400,7 @@ def len() -> Expr:
     return Expr(func)
 
 
-def sum(*columns: str) -> Expr:
+def sum(*columns: str) ->Expr:
     """
     Sum all values.
 
@@ -2439,7 +2439,6 @@ def sum(*columns: str) -> Expr:
         │ 3   │
         └─────┘
     """
-
     return Expr(lambda plx: plx.sum(*columns))
 
 
