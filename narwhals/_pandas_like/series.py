@@ -215,7 +215,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rand__(other), ser.name))
 
-    def __or__(self, other: Any) -> PandasSeries:
+    def __or__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__or__(other), ser.name))
