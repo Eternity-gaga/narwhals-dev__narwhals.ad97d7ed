@@ -217,7 +217,7 @@ class Expr:
             lambda plx: self._call(plx).__pow__(extract_native(plx, other))
         )
 
-    def __rpow__(self, other: Any) -> Expr:
+    def __rpow__(self, other: Any) ->Expr:
         return self.__class__(
             lambda plx: self._call(plx).__rpow__(extract_native(plx, other))
         )
