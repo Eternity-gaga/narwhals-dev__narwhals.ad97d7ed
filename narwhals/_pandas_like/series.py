@@ -245,7 +245,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rsub__(other), ser.name))
 
-    def __mul__(self, other: Any) -> PandasSeries:
+    def __mul__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__mul__(other), ser.name))
@@ -431,8 +432,9 @@ class PandasSeries:
         raise AssertionError(msg)
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        return self._from_series(self._series.duplicated(keep=False))
+    def is_duplicated(self: Self) ->Self:
+        """TODO: Implement this function"""
+        return self._from_series(self._series.duplicated())
 
     def is_empty(self: Self) -> bool:
         return self._series.empty  # type: ignore[no-any-return]
