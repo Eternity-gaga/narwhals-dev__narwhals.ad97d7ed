@@ -588,7 +588,7 @@ class Series:
         """
         return self._from_series(self._series.cum_sum())
 
-    def unique(self) -> Self:
+    def unique(self) ->Self:
         """
         Returns unique values
 
