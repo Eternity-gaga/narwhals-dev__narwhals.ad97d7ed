@@ -205,6 +205,7 @@ class PandasExpr:
         return reuse_series_implementation(self, "filter", other=expr)
 
     def drop_nulls(self) -> Self:
+        """Drop null values from the series."""
         return reuse_series_implementation(self, "drop_nulls")
 
     def sort(self, *, descending: bool = False) -> Self:
