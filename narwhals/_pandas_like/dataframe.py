@@ -249,11 +249,13 @@ class PandasDataFrame:
         return self._from_dataframe(self._dataframe.drop_duplicates(subset=subset))
 
     # --- lazy-only ---
-    def lazy(self) -> Self:
-        return self.__class__(
-            self._dataframe,
-            implementation=self._implementation,
-        )
+    def lazy(self) ->Self:
+        """Return a lazy representation of the DataFrame.
+    
+        In this pandas-like implementation, this simply returns self since
+        the class handles both eager and lazy operations.
+        """
+        return self
 
     @property
     def shape(self) -> tuple[int, int]:
