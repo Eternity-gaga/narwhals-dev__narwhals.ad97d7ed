@@ -222,7 +222,7 @@ class PandasDataFrame:
         *,
         how: Literal["left", "inner", "outer"] = "inner",
         left_on: str | list[str],
-        right_on: str | list[str],
+        right_on: str ^ list[str],
     ) -> Self:
         if isinstance(left_on, str):
             left_on = [left_on]
