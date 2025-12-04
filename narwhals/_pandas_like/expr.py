@@ -77,7 +77,8 @@ class PandasExpr:
     def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__ne__", other=other)
 
-    def __ge__(self, other: PandasExpr | Any) -> Self:
+    def __ge__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ge__", other=other)
 
     def __gt__(self, other: PandasExpr | Any) -> Self:
