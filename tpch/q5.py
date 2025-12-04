@@ -8,48 +8,36 @@ import polars
 import narwhals as nw
 
 
-def q5(
-    region_ds_raw: Any,
-    nation_ds_raw: Any,
-    customer_ds_raw: Any,
-    lineitem_ds_raw: Any,
-    orders_ds_raw: Any,
-    supplier_ds_raw: Any,
-) -> Any:
-    var_1 = "ASIA"
-    var_2 = datetime(1994, 1, 1)
-    var_3 = datetime(1995, 1, 1)
-
-    region_ds = nw.LazyFrame(region_ds_raw)
-    nation_ds = nw.LazyFrame(nation_ds_raw)
-    customer_ds = nw.LazyFrame(customer_ds_raw)
-    line_item_ds = nw.LazyFrame(lineitem_ds_raw)
-    orders_ds = nw.LazyFrame(orders_ds_raw)
-    supplier_ds = nw.LazyFrame(supplier_ds_raw)
-
+def q5(region_ds_raw: Any, nation_ds_raw: Any, customer_ds_raw: Any,
+    lineitem_ds_raw: Any, orders_ds_raw: Any, supplier_ds_raw: Any) ->Any:
+    """TODO: Implement this function"""
+    region = nw.from_native(region_ds_raw)
+    nation = nw.from_native(nation_ds_raw)
+    customer = nw.from_native(customer_ds_raw)
+    lineitem = nw.from_native(lineitem_ds_raw)
+    orders = nw.from_native(orders_ds_raw)
+    supplier = nw.from_native(supplier_ds_raw)
+    
+    date1 = datetime.strptime("1994-01-01", "%Y-%m-%d")
+    date2 = datetime.strptime("1995-01-01", "%Y-%m-%d")
+    
     result = (
-        region_ds.join(nation_ds, left_on="r_regionkey", right_on="n_regionkey")
-        .join(customer_ds, left_on="n_nationkey", right_on="c_nationkey")
-        .join(orders_ds, left_on="c_custkey", right_on="o_custkey")
-        .join(line_item_ds, left_on="o_orderkey", right_on="l_orderkey")
-        .join(
-            supplier_ds,
-            left_on=["l_suppkey", "n_nationkey"],
-            right_on=["s_suppkey", "s_nationkey"],
-        )
-        .filter(nw.col("r_name") == var_1)
-        .filter(nw.col("o_orderdate").is_between(var_2, var_3, closed="left"))
-    )
-    result = (
-        result.with_columns(
-            (nw.col("l_extendedprice") * (1 - nw.col("l_discount"))).alias("revenue")
-        )
+        region.join(nation, left_on="r_regionkey", right_on="n_regionkey")
+        .join(customer, left_on="n_nationkey", right_on="c_nationkey")
+        .join(orders, left_on="c_custkey", right_on="o_custkey")
+        .join(lineitem, left_on="o_orderkey", right_on="l_orderkey")
+        .join(supplier, left_on="l_suppkey", right_on="s_suppkey")
+        .join(nation, left_on="s_nationkey", right_on="n_nationkey")
+        .filter(nw.col("r_name") == "ASIA")
+        .filter(nw.col("o_orderdate") >= date1)
+        .filter(nw.col("o_orderdate") < date2)
         .group_by("n_name")
-        .agg([nw.sum("revenue")])
-        .sort(by="revenue", descending=True)
+        .agg((nw.col("l_extendedprice") * (1 - nw.col("l_discount"))).sum().alias("revenue"))
+        .sort("revenue", descending=True)
+        .select(["n_name", "revenue"])
     )
-
-    return nw.to_native(result.collect())
+    
+    return nw.to_native(result)
 
 
 region_ds = pd.read_parquet(
