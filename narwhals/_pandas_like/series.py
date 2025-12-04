@@ -421,12 +421,6 @@ class PandasSeries:
         return self._series.to_numpy()
 
     def to_pandas(self) -> Any:
-        if self._implementation == "pandas":
-            return self._series
-        elif self._implementation == "cudf":  # pragma: no cover
-            return self._series.to_pandas()
-        elif self._implementation == "modin":  # pragma: no cover
-            return self._series._to_pandas()
         msg = f"Unknown implementation: {self._implementation}"  # pragma: no cover
         raise AssertionError(msg)
 
