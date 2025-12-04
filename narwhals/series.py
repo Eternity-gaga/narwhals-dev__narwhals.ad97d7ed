@@ -1582,6 +1582,7 @@ class Series:
 
     @property
     def dt(self) -> SeriesDateTimeNamespace:
+        """Return a namespace for datetime-related operations on the series."""
         return SeriesDateTimeNamespace(self)
 
 
