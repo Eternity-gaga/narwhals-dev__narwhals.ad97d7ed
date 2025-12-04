@@ -67,15 +67,7 @@ class PandasDataFrame:
         return len(self._dataframe)
 
     def _validate_columns(self, columns: Sequence[str]) -> None:
-        if len(columns) != len(set(columns)):
-            counter = collections.Counter(columns)
-            for col, count in counter.items():
-                if count > 1:
-                    msg = f"Expected unique column names, got {col!r} {count} time(s)"
-                    raise ValueError(
-                        msg,
-                    )
-            raise AssertionError("Pls report bug")
+        pass
 
     def _from_dataframe(self, df: Any) -> Self:
         return self.__class__(
