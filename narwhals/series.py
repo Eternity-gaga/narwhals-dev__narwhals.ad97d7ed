@@ -1638,7 +1638,8 @@ class SeriesStringNamespace:
 
 
 class SeriesDateTimeNamespace:
-    def __init__(self, series: Series) -> None:
+    def __init__(self, series: Series) ->None:
+        """Initialize the DateTime namespace for the given Series."""
         self._series = series
 
     def year(self) -> Series:
