@@ -555,7 +555,9 @@ class PandasSeriesDateTimeNamespace:
         )
 
     def microsecond(self) -> PandasSeries:
-        return self._series._from_series(self._series._series.dt.microsecond)
+        return self._series._from_series(
+            self._series._series.dt.microsecond,
+        )
 
     def nanosecond(self) -> PandasSeries:
         return self._series._from_series(

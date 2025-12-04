@@ -12,23 +12,37 @@ if TYPE_CHECKING:
     from narwhals.dataframe import LazyFrame
 
 
-def concat(
-    items: Iterable[DataFrame | LazyFrame],
-    *,
-    how: Literal["horizontal", "vertical"] = "vertical",
-) -> DataFrame | LazyFrame:
-    if how not in ("horizontal", "vertical"):
-        raise NotImplementedError(
-            "Only horizontal and vertical concatenations are supported"
-        )
+def concat(items: Iterable[DataFrame | LazyFrame], *, how: Literal[
+    'horizontal', 'vertical']='vertical') ->(DataFrame | LazyFrame):
+    """TODO: Implement this function"""
     if not items:
         raise ValueError("No items to concatenate")
-    items = list(items)
+    
+    # Validate all items are from same library
     validate_same_library(items)
+    
+    # Check if we're dealing with lazy frames
+    is_lazy = all(item._is_lazy for item in items)
     validate_laziness(items)
-    first_item = items[0]
-    plx = first_item.__narwhals_namespace__()
-    return first_item.__class__(
-        plx.concat([df._dataframe for df in items], how=how),
-        is_polars=first_item._is_polars,
-    )
+    
+    # Get the first item's library
+    library = next(iter(items))._library
+    
+    # Convert to native dataframes
+    native_items = [item._dataframe for item in items]
+    
+    # Perform concatenation
+    if how == 'vertical':
+        result = library.concat(native_items, axis=0)
+    elif how == 'horizontal':
+        result = library.concat(native_items, axis=1)
+    else:
+        raise ValueError(f"Invalid how parameter: {how}")
+    
+    # Return appropriate wrapper type
+    if is_lazy:
+        from narwhals.dataframe import LazyFrame
+        return LazyFrame(result, library=library)
+    else:
+        from narwhals.dataframe import DataFrame
+        return DataFrame(result, library=library)
