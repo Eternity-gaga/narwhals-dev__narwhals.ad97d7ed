@@ -282,9 +282,7 @@ class PandasDataFrame:
     def to_pandas(self) -> Any:
         if self._implementation == "pandas":
             return self._dataframe
-        if self._implementation == "modin":  # pragma: no cover
-            return self._dataframe._to_pandas()
-        return self._dataframe.to_pandas()  # pragma: no cover
+        return self._dataframe.to_pandas()
 
     # --- descriptive ---
     def is_duplicated(self: Self) -> PandasSeries:
