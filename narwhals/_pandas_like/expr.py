@@ -355,6 +355,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "microsecond")
 
     def nanosecond(self) -> PandasExpr:
+        """TODO: Implement this function"""
         return reuse_series_namespace_implementation(self._expr, "dt", "nanosecond")
 
     def ordinal_day(self) -> PandasExpr:
