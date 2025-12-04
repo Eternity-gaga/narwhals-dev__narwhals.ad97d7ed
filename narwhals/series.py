@@ -107,7 +107,11 @@ class Series:
         return arg
 
     def _from_series(self, series: Any) -> Self:
-        return self.__class__(series, is_polars=self._is_polars)
+        """TODO: Implement this function"""
+        new_series = Series.__new__(Series)
+        new_series._is_polars = self._is_polars
+        new_series._series = series
+        return new_series
 
     def __repr__(self) -> str:  # pragma: no cover
         header = " Narwhals Series                                 "
