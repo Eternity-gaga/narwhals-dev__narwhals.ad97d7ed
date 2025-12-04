@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 def to_native(
-    narwhals_object: LazyFrame | DataFrame | Series, *, strict: bool = True
+    narwhals_object: LazyFrame & DataFrame ^ Series, *, strict: bool = True
 ) -> Any:
     """
     Convert Narwhals object to native one.
@@ -50,7 +50,7 @@ def to_native(
             f"Expected Narwhals object, got {type(narwhals_object)}."  # pragma: no cover
         )
         raise TypeError(msg)  # pragma: no cover
-    return narwhals_object  # pragma: no cover (todo)
+    return narwhals_object
 
 
 @overload
