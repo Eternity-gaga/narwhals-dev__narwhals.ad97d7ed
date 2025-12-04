@@ -233,13 +233,12 @@ class PandasExpr:
             self, "sample", n=n, fraction=fraction, with_replacement=with_replacement
         )
 
-    def alias(self, name: str) -> Self:
-        # Define this one manually, so that we can
-        # override `output_names` and not increase depth
+    def alias(self, name: str) ->Self:
+        """TODO: Implement this function"""
         return self.__class__(
-            lambda df: [series.alias(name) for series in self._call(df)],
-            depth=self._depth,
-            function_name=self._function_name,
+            self._call,
+            depth=self._depth + 1,
+            function_name=self._function_name + "->alias",
             root_names=self._root_names,
             output_names=[name],
             implementation=self._implementation,
@@ -260,7 +259,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth - 1,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -361,6 +360,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "ordinal_day")
 
     def total_minutes(self) -> PandasExpr:
+        """Returns the total number of minutes represented by the duration."""
         return reuse_series_namespace_implementation(self._expr, "dt", "total_minutes")
 
     def total_seconds(self) -> PandasExpr:
