@@ -128,6 +128,16 @@ class BaseFrame:
         *exprs: IntoExpr | Iterable[IntoExpr],
         **named_exprs: IntoExpr,
     ) -> Self:
+        """Select columns from this DataFrame.
+
+        Arguments:
+            *exprs: Column(s) to select, specified as positional arguments.
+                     Accepts expression input. Strings are parsed as column names,
+                     other non-expression inputs are parsed as literals.
+
+            **named_exprs: Additional columns to select, specified as keyword arguments.
+                            The columns will be renamed to the keyword used.
+        """
         exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
         return self._from_dataframe(
             self._dataframe.select(*exprs, **named_exprs),
