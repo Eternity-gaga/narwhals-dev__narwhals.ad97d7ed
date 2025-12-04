@@ -2193,7 +2193,7 @@ class SeriesDateTimeNamespace:
         """
         return self._series.__class__(self._series._series.dt.total_microseconds())
 
-    def total_nanoseconds(self) -> Series:
+    def total_nanoseconds(self) ->Series:
         """
         Get total nanoseconds.
 
