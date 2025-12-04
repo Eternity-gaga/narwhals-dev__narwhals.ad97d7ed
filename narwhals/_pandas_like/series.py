@@ -92,16 +92,8 @@ class PandasSeries:
         else:  # pragma: no cover
             pass
 
-    def __narwhals_namespace__(self) -> PandasNamespace:
-        from narwhals._pandas_like.namespace import PandasNamespace
-
-        return PandasNamespace(self._implementation)
-
     def __narwhals_series__(self) -> Self:
         return self
-
-    def __getitem__(self, idx: int) -> Any:
-        return self._series.iloc[idx]
 
     def _rename(self, series: Any, name: str) -> Any:
         if self._use_copy_false:
@@ -185,11 +177,6 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__ne__(other), ser.name))
 
-    def __ge__(self, other: Any) -> PandasSeries:
-        ser = self._series
-        other = validate_column_comparand(self._series.index, other)
-        return self._from_series(self._rename(ser.__ge__(other), ser.name))
-
     def __gt__(self, other: Any) -> PandasSeries:
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
@@ -250,11 +237,6 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__mul__(other), ser.name))
 
-    def __rmul__(self, other: Any) -> PandasSeries:
-        ser = self._series
-        other = validate_column_comparand(self._series.index, other)
-        return self._from_series(self._rename(ser.__rmul__(other), ser.name))
-
     def __truediv__(self, other: Any) -> PandasSeries:
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
@@ -294,12 +276,6 @@ class PandasSeries:
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rmod__(other), ser.name))
-
-    # Unary
-
-    def __invert__(self: PandasSeries) -> PandasSeries:
-        ser = self._series
-        return self._from_series(~ser)
 
     # Reductions
 
@@ -440,9 +416,6 @@ class PandasSeries:
     def is_unique(self: Self) -> Self:
         return self._from_series(~self._series.duplicated(keep=False))
 
-    def null_count(self: Self) -> int:
-        return self._series.isnull().sum()  # type: ignore[no-any-return]
-
     def is_first_distinct(self: Self) -> Self:
         return self._from_series(~self._series.duplicated(keep="first"))
 
@@ -485,10 +458,6 @@ class PandasSeries:
         ser = self._series
         res = ser.where(mask._series, other._series)
         return self._from_series(res)
-
-    @property
-    def str(self) -> PandasSeriesStringNamespace:
-        return PandasSeriesStringNamespace(self)
 
     @property
     def dt(self) -> PandasSeriesDateTimeNamespace:
