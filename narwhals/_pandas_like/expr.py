@@ -205,6 +205,7 @@ class PandasExpr:
         return reuse_series_implementation(self, "filter", other=expr)
 
     def drop_nulls(self) -> Self:
+        """Drop null values from the series."""
         return reuse_series_implementation(self, "drop_nulls")
 
     def sort(self, *, descending: bool = False) -> Self:
@@ -219,7 +220,8 @@ class PandasExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(

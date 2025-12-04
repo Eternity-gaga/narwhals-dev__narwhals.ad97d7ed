@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 
 def concat(
-    items: Iterable[DataFrame | LazyFrame],
+    items: Iterable[LazyFrame | DataFrame],
     *,
     how: Literal["horizontal", "vertical"] = "vertical",
 ) -> DataFrame | LazyFrame:
