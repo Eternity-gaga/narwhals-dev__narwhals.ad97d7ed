@@ -131,7 +131,6 @@ class PandasSelector(PandasExpr):
         if isinstance(other, PandasSelector):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
-                lhs = self._call(df)
                 rhs = other._call(df)
                 return [x for x in lhs if x.name in [x.name for x in rhs]]
 

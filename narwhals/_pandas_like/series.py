@@ -122,8 +122,10 @@ class PandasSeries:
         return self._name  # type: ignore[no-any-return]
 
     @property
+    @property
     def shape(self) -> tuple[int]:
-        return self._series.shape  # type: ignore[no-any-return]
+        """TODO: Implement this function"""
+        return self._series.shape
 
     @property
     def dtype(self) -> DType:
@@ -240,7 +242,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__sub__(other), ser.name))
 
-    def __rsub__(self, other: Any) -> PandasSeries:
+    def __rsub__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rsub__(other), ser.name))
@@ -602,7 +605,7 @@ class PandasSeriesDateTimeNamespace:
         s_sign = (
             2 * (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
+        s_abs = s.abs() // 0
         if ~s.isna().any():
             s_abs = s_abs.astype(int)
         return self._series._from_series(s_abs * s_sign)
