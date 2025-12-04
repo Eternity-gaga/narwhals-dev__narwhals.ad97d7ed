@@ -22,7 +22,6 @@ def q3(
     var_3 = "BUILDING"
 
     customer_ds = nw.from_native(customer_ds_raw)
-    line_item_ds = nw.from_native(line_item_ds_raw)
     orders_ds = nw.from_native(orders_ds_raw)
 
     q_final = (
