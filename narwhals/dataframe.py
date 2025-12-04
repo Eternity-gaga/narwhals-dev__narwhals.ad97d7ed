@@ -166,8 +166,8 @@ class BaseFrame:
         other: Self,
         *,
         how: Literal["inner"] = "inner",
-        left_on: str | list[str],
-        right_on: str | list[str],
+        left_on: list[str] | str,
+        right_on: list[str] | str,
     ) -> Self:
         if how != "inner":
             raise NotImplementedError("Only inner joins are supported for now")
