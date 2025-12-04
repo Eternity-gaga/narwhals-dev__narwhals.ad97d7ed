@@ -87,9 +87,27 @@ class PandasNamespace:
         )
 
     # --- selection ---
-    def col(self, *column_names: str | Iterable[str]) -> PandasExpr:
-        return PandasExpr.from_column_names(
-            *flatten(column_names), implementation=self._implementation
+    def col(self, *column_names: (str | Iterable[str])) ->PandasExpr:
+        """TODO: Implement this function"""
+        flat_names = []
+        for name in column_names:
+            if isinstance(name, str):
+                flat_names.append(name)
+            else:
+                flat_names.extend(name)
+        return PandasExpr(
+            lambda df: [
+                PandasSeries(
+                    df._dataframe.loc[:, column_name],
+                    implementation=self._implementation,
+                )
+                for column_name in flat_names
+            ],
+            depth=0,
+            function_name="col",
+            root_names=flat_names,
+            output_names=flat_names,
+            implementation=self._implementation,
         )
 
     def all(self) -> PandasExpr:
