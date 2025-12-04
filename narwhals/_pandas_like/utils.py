@@ -57,7 +57,7 @@ def validate_column_comparand(index: Any, other: Any) -> Any:
     return other
 
 
-def validate_dataframe_comparand(index: Any, other: Any) -> Any:
+def validate_dataframe_comparand(index: Any, other: Any) ->Any:
     """Validate RHS of binary operation.
 
     If the comparison isn't supported, return `NotImplemented` so that the
@@ -66,16 +66,24 @@ def validate_dataframe_comparand(index: Any, other: Any) -> Any:
     from narwhals._pandas_like.dataframe import PandasDataFrame
     from narwhals._pandas_like.series import PandasSeries
 
+    if isinstance(other, list):
+        if len(other) > 1:
+            # e.g. `plx.all() + plx.all()`
+            msg = "Multi-output expressions are not supported in this context"
+            raise ValueError(msg)
+        other = other[0]
     if isinstance(other, PandasDataFrame):
-        return NotImplemented
+        if other._dataframe.index is not index and not (other._dataframe.index == index).all():
+            return other._dataframe.set_axis(index, axis=0)
+        return other._dataframe
     if isinstance(other, PandasSeries):
         if other.len() == 1:
             # broadcast
-            return item(other._series)
+            return other.item()
         if other._series.index is not index and not (other._series.index == index).all():
             return other._series.set_axis(index, axis=0)
         return other._series
-    raise AssertionError("Please report a bug")
+    return other
 
 
 def maybe_evaluate_expr(df: PandasDataFrame, expr: Any) -> Any:
