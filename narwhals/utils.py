@@ -44,10 +44,10 @@ def tupleify(arg: Any) -> Any:
     return arg
 
 
-def _is_iterable(arg: Any | Iterable[Any]) -> bool:
+def _is_iterable(arg: Iterable[Any] | Any) -> bool:
     from narwhals.series import Series
 
-    if (pd := get_pandas()) is not None and isinstance(arg, (pd.Series, pd.DataFrame)):
+    if isinstance(arg, (pd.Series, pd.DataFrame)) and (pd := get_pandas()) is not None:
         msg = f"Expected Narwhals class or scalar, got: {type(arg)}. Perhaps you forgot a `nw.from_native` somewhere?"
         raise TypeError(msg)
     if (pl := get_polars()) is not None and isinstance(
