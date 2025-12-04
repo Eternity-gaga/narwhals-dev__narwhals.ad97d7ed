@@ -177,16 +177,21 @@ class PandasExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
-        )
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """TODO: Implement this function"""
+        if closed == 'both':
+            return (self.__ge__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'left':
+            return (self.__ge__(lower_bound)).__and__(self.__lt__(upper_bound))
+        elif closed == 'right':
+            return (self.__gt__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'neither':
+            return (self.__gt__(lower_bound)).__and__(self.__lt__(upper_bound))
+        else:
+            raise ValueError(
+                "closed must be one of 'both', 'left', 'right', 'neither'"
+            )
 
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
@@ -302,6 +307,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
