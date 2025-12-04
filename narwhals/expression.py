@@ -213,6 +213,43 @@ class Expr:
         )
 
     def __pow__(self, other: Any) -> Expr:
+        """
+        Raise expression to the power of other.
+
+        Arguments:
+            other: Exponent value or expression.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> df_pd = pd.DataFrame({'a': [2, 3], 'b': [4, 5]})
+            >>> df_pl = pl.DataFrame({'a': [2, 3], 'b': [4, 5]})
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(df_any):
+            ...     df = nw.from_native(df_any)
+            ...     df = df.select(nw.col('a').__pow__(2))
+            ...     return nw.to_native(df)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(df_pd)
+               a
+            0  4
+            1  9
+            >>> func(df_pl)
+            shape: (2, 1)
+            ┌─────┐
+            │ a   │
+            │ --- │
+            │ i64 │
+            ╞═════╡
+            │ 4   │
+            │ 9   │
+            └─────┘
+        """
         return self.__class__(
             lambda plx: self._call(plx).__pow__(extract_native(plx, other))
         )
