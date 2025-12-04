@@ -432,7 +432,7 @@ def get_dtype_backend(dtype: Any, implementation: str) -> str:
 
 
 def reverse_translate_dtype(  # noqa: PLR0915
-    dtype: DType | type[DType], starting_dtype: Any, implementation: str
+    dtype: type[DType] | DType, starting_dtype: Any, implementation: str
 ) -> Any:
     from narwhals import dtypes
 
