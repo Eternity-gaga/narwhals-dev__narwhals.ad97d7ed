@@ -271,11 +271,8 @@ def reuse_series_namespace_implementation(
 
 
 def item(s: Any) -> Any:
-    # cuDF doesn't have Series.item().
-    if len(s) != 1:
-        msg = "Can only convert a Series of length 1 to a scalar"  # pragma: no cover
-        raise AssertionError(msg)
-    return s.iloc[0]
+    """Return the first element of the Series as a Python scalar."""
+    return s.item()
 
 
 def is_simple_aggregation(expr: PandasExpr) -> bool:
