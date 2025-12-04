@@ -169,8 +169,6 @@ class BaseFrame:
         left_on: str | list[str],
         right_on: str | list[str],
     ) -> Self:
-        if how != "inner":
-            raise NotImplementedError("Only inner joins are supported for now")
         validate_same_library([self, other])
         return self._from_dataframe(
             self._dataframe.join(
