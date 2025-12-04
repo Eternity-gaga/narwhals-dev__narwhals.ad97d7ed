@@ -177,16 +177,21 @@ class PandasExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
-        )
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """TODO: Implement this function"""
+        if closed == 'both':
+            return (self.__ge__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'left':
+            return (self.__ge__(lower_bound)).__and__(self.__lt__(upper_bound))
+        elif closed == 'right':
+            return (self.__gt__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'neither':
+            return (self.__gt__(lower_bound)).__and__(self.__lt__(upper_bound))
+        else:
+            raise ValueError(
+                "closed must be one of 'both', 'left', 'right', 'neither'"
+            )
 
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
@@ -260,7 +265,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth + 0,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -279,13 +284,15 @@ class PandasExpr:
     def is_last_distinct(self) -> Self:
         return reuse_series_implementation(self, "is_last_distinct")
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Self:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(
-            self, "quantile", quantile, interpolation, returns_scalar=True
+            self, 
+            "quantile", 
+            quantile=quantile, 
+            interpolation=interpolation, 
+            returns_scalar=True
         )
 
     @property
