@@ -114,7 +114,8 @@ class PandasNamespace:
             *column_names, implementation=self._implementation
         ).sum()
 
-    def mean(self, *column_names: str) -> PandasExpr:
+    def mean(self, *column_names: str) ->PandasExpr:
+        """TODO: Implement this function"""
         return PandasExpr.from_column_names(
             *column_names, implementation=self._implementation
         ).mean()
