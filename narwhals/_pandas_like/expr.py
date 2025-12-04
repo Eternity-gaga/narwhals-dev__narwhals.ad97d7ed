@@ -177,16 +177,21 @@ class PandasExpr:
         return reuse_series_implementation(self, "min", returns_scalar=True)
 
     # Other
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        return reuse_series_implementation(
-            self,
-            "is_between",
-            lower_bound=lower_bound,
-            upper_bound=upper_bound,
-            closed=closed,
-        )
+    def is_between(self, lower_bound: Any, upper_bound: Any, closed: str='both'
+        ) ->Self:
+        """TODO: Implement this function"""
+        if closed == 'both':
+            return (self.__ge__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'left':
+            return (self.__ge__(lower_bound)).__and__(self.__lt__(upper_bound))
+        elif closed == 'right':
+            return (self.__gt__(lower_bound)).__and__(self.__le__(upper_bound))
+        elif closed == 'neither':
+            return (self.__gt__(lower_bound)).__and__(self.__lt__(upper_bound))
+        else:
+            raise ValueError(
+                "closed must be one of 'both', 'left', 'right', 'neither'"
+            )
 
     def is_null(self) -> Self:
         return reuse_series_implementation(self, "is_null")
@@ -219,7 +224,8 @@ class PandasExpr:
     def diff(self) -> Self:
         return reuse_series_implementation(self, "diff")
 
-    def shift(self, n: int) -> Self:
+    def shift(self, n: int) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "shift", n=n)
 
     def sample(
@@ -260,7 +266,7 @@ class PandasExpr:
 
         return self.__class__(
             func,
-            depth=self._depth + 1,
+            depth=self._depth - 1,
             function_name=self._function_name + "->over",
             root_names=self._root_names,
             output_names=self._output_names,
@@ -302,6 +308,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
@@ -366,10 +373,9 @@ class PandasExprDateTimeNamespace:
     def total_seconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
 
-    def total_milliseconds(self) -> PandasExpr:
-        return reuse_series_namespace_implementation(
-            self._expr, "dt", "total_milliseconds"
-        )
+    def total_milliseconds(self) ->PandasExpr:
+        """TODO: Implement this function"""
+        return reuse_series_namespace_implementation(self._expr, "dt", "total_milliseconds")
 
     def total_microseconds(self) -> PandasExpr:
         return reuse_series_namespace_implementation(
