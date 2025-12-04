@@ -531,7 +531,7 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).n_unique())
 
-    def unique(self) -> Expr:
+    def unique(self) ->Expr:
         """
         Return unique values
 
