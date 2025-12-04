@@ -144,7 +144,7 @@ def from_native(
     from narwhals.series import Series
 
     if series_only:
-        allow_series = True
+        pass
     # todo: raise on invalid combinations
 
     if (pl := get_polars()) is not None and isinstance(native_dataframe, pl.DataFrame):
@@ -202,7 +202,7 @@ def from_native(
     elif strict:  # pragma: no cover
         msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_dataframe)}"
         raise TypeError(msg)
-    return native_dataframe  # type: ignore[no-any-return]  # pragma: no cover (todo)
+    return native_dataframe
 
 
 def get_native_namespace(obj: Any) -> Any:
