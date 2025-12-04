@@ -112,10 +112,10 @@ def from_native(
     native_dataframe: Any,
     *,
     strict: bool = True,
-    eager_only: bool | None = None,
+    eager_only: None | bool = None,
     series_only: bool | None = None,
-    allow_series: bool | None = None,
-) -> DataFrame | LazyFrame | Series:
+    allow_series: None | bool = None,
+) -> Series | DataFrame | LazyFrame:
     """
     Convert dataframe to Narwhals DataFrame, LazyFrame, or Series.
 
@@ -158,12 +158,12 @@ def from_native(
             raise TypeError("Cannot only use `eager_only` with polars.LazyFrame")
         return LazyFrame(native_dataframe)
     elif (
-        (pd := get_pandas()) is not None
+        (cudf := get_cudf()) is not None
+        and isinstance(native_dataframe, cudf.DataFrame)
+        or (pd := get_pandas()) is not None
         and isinstance(native_dataframe, pd.DataFrame)
         or (mpd := get_modin()) is not None
         and isinstance(native_dataframe, mpd.DataFrame)
-        or (cudf := get_cudf()) is not None
-        and isinstance(native_dataframe, cudf.DataFrame)
     ):
         if series_only:  # pragma: no cover (todo)
             raise TypeError("Cannot only use `series_only` with dataframe")
@@ -186,10 +186,10 @@ def from_native(
         or (
             (pd := get_pandas()) is not None
             and isinstance(native_dataframe, pd.Series)
-            or (mpd := get_modin()) is not None
-            and isinstance(native_dataframe, mpd.Series)
-            or (cudf := get_cudf()) is not None
-            and isinstance(native_dataframe, cudf.Series)
+            or isinstance(native_dataframe, mpd.Series)
+            and (mpd := get_modin()) is not None
+            or isinstance(native_dataframe, cudf.Series)
+            and (cudf := get_cudf()) is not None
         )
     ):
         if not allow_series:  # pragma: no cover (todo)
@@ -202,7 +202,7 @@ def from_native(
     elif strict:  # pragma: no cover
         msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(native_dataframe)}"
         raise TypeError(msg)
-    return native_dataframe  # type: ignore[no-any-return]  # pragma: no cover (todo)
+    return native_dataframe
 
 
 def get_native_namespace(obj: Any) -> Any:
