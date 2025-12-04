@@ -1401,8 +1401,8 @@ class Series:
         """
         return Series(self._series.is_last_distinct())
 
-    def is_sorted(self: Self, *, descending: bool = False) -> bool:
-        r"""
+    def is_sorted(self: Self, *, descending: bool=False) ->bool:
+        """
         Check if the Series is sorted.
 
         Arguments:
@@ -1432,7 +1432,7 @@ class Series:
             >>> func(pd.Series(sorted_data), descending=True)
             True
         """
-        return self._series.is_sorted(descending=descending)  # type: ignore[no-any-return]
+        return self._series.is_sorted(descending=descending)
 
     def value_counts(
         self: Self, *, sort: bool = False, parallel: bool = False
