@@ -185,7 +185,7 @@ def string() -> Expr:
     return Selector(lambda plx: plx.selectors.string())
 
 
-def categorical() -> Expr:
+def categorical() ->Expr:
     """
     Select categorical columns.
 
