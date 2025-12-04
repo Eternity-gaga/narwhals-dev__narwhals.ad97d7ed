@@ -86,16 +86,21 @@ def validate_same_library(items: Iterable[Any]) -> None:
 
 
 def validate_laziness(items: Iterable[Any]) -> None:
-    from narwhals.dataframe import DataFrame
-    from narwhals.dataframe import LazyFrame
-
-    if all(isinstance(item, DataFrame) for item in items) or (
-        all(isinstance(item, LazyFrame) for item in items)
-    ):
-        return
-    raise NotImplementedError(
-        "The items to concatenate should either all be eager, or all lazy"
-    )
+    """Validate that all items have consistent laziness (either all lazy or all eager)."""
+    if (pl := get_polars()) is not None:
+        lazy_flags = []
+        for item in items:
+            if hasattr(item, "_dataframe"):
+                if isinstance(item._dataframe._dataframe, pl.LazyFrame):
+                    lazy_flags.append(True)
+                elif isinstance(item._dataframe._dataframe, pl.DataFrame):
+                    lazy_flags.append(False)
+            elif hasattr(item, "_series"):
+                # Series are always eager in polars
+                lazy_flags.append(False)
+        
+        if len(set(lazy_flags)) > 1:
+            raise ValueError("Mixing lazy and eager operations is not supported")
 
 
 def maybe_align_index(lhs: T, rhs: Series | BaseFrame) -> T:
