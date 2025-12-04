@@ -236,9 +236,9 @@ def reuse_series_implementation(
             output_names = None
             break
 
-    assert (output_names is None and root_names is None) or (
-        output_names is not None and root_names is not None
-    )  # safety check
+    assert (
+        root_names is not None and output_names is not None
+    ) or (output_names is None and root_names is None)  # safety check
 
     return plx._create_expr_from_callable(  # type: ignore[return-value]
         func,
