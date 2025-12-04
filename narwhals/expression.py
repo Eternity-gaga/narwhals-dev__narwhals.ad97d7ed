@@ -177,7 +177,8 @@ class Expr:
             lambda plx: self._call(plx).__truediv__(extract_native(plx, other))
         )
 
-    def __rtruediv__(self, other: Any) -> Expr:
+    def __rtruediv__(self, other: Any) ->Expr:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda plx: self._call(plx).__rtruediv__(extract_native(plx, other))
         )
