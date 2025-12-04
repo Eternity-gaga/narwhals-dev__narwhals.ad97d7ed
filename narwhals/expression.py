@@ -1295,8 +1295,8 @@ class Expr:
 
         return self.__class__(lambda plx: self._call(plx).is_unique())
 
-    def null_count(self) -> Expr:
-        r"""
+    def null_count(self) ->Expr:
+        """
         Count null values.
 
         Notes:
