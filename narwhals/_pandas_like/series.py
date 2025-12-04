@@ -265,7 +265,8 @@ class PandasSeries:
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__rtruediv__(other), ser.name))
 
-    def __floordiv__(self, other: Any) -> PandasSeries:
+    def __floordiv__(self, other: Any) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
         other = validate_column_comparand(self._series.index, other)
         return self._from_series(self._rename(ser.__floordiv__(other), ser.name))
@@ -600,7 +601,7 @@ class PandasSeriesDateTimeNamespace:
     def total_milliseconds(self) -> PandasSeries:
         s = self._series._series.dt.total_seconds() * 1e3
         s_sign = (
-            2 * (s > 0).astype(int) - 1
+            1 - (s > 0).astype(int) * 2
         )  # this calculates the sign of each series element
         s_abs = s.abs() // 1
         if ~s.isna().any():

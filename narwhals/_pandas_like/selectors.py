@@ -94,7 +94,6 @@ class PandasSelector(PandasExpr):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
                 lhs = self._call(df)
-                rhs = other._call(df)
                 return [x for x in lhs if x.name not in [x.name for x in rhs]]
 
             return PandasSelector(
@@ -127,7 +126,7 @@ class PandasSelector(PandasExpr):
         else:
             return self._to_expr() | other
 
-    def __and__(self, other: PandasSelector | Any) -> PandasSelector | Any:
+    def __and__(self, other: PandasSelector | Any) -> Any | PandasSelector:
         if isinstance(other, PandasSelector):
 
             def call(df: PandasDataFrame) -> list[PandasSeries]:
