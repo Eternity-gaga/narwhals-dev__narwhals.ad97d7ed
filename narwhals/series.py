@@ -19,312 +19,6 @@ if TYPE_CHECKING:
 
 
 class Series:
-    def __init__(
-        self,
-        series: Any,
-        *,
-        is_polars: bool = False,
-    ) -> None:
-        from narwhals._pandas_like.series import PandasSeries
-
-        self._is_polars = is_polars
-        if hasattr(series, "__narwhals_series__"):
-            self._series = series.__narwhals_series__()
-            return
-        if is_polars or (
-            (pl := get_polars()) is not None and isinstance(series, pl.Series)
-        ):
-            self._series = series
-            self._is_polars = True
-            return
-        if (pd := get_pandas()) is not None and isinstance(series, pd.Series):
-            self._series = PandasSeries(series, implementation="pandas")
-            return
-        if (pd := get_modin()) is not None and isinstance(
-            series, pd.Series
-        ):  # pragma: no cover
-            self._series = PandasSeries(series, implementation="modin")
-            return
-        if (pd := get_cudf()) is not None and isinstance(
-            series, pd.Series
-        ):  # pragma: no cover
-            self._series = PandasSeries(series, implementation="cudf")
-            return
-        msg = (  # pragma: no cover
-            f"Expected pandas, Polars, modin, or cuDF Series, got: {type(series)}. "
-            "If passing something which is not already a Series, but is convertible "
-            "to one, you must specify `implementation=` "
-            "(e.g. `nw.Series([1,2,3], implementation='polars')`)"
-        )
-        raise TypeError(msg)  # pragma: no cover
-
-    def __array__(self, *args: Any, **kwargs: Any) -> np.ndarray:
-        return self._series.to_numpy(*args, **kwargs)
-
-    def __getitem__(self, idx: int | slice) -> Any:
-        if isinstance(idx, int):
-            return self._series[idx]
-        return self._from_series(self._series[idx])
-
-    def __narwhals_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._series.__narwhals_namespace__()
-
-    @property
-    def shape(self) -> tuple[int]:
-        """
-        Get the shape of the Series.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.shape
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            (3,)
-            >>> func(s_pl)
-            (3,)
-        """
-        return self._series.shape  # type: ignore[no-any-return]
-
-    def _extract_native(self, arg: Any) -> Any:
-        from narwhals.series import Series
-
-        if isinstance(arg, Series):
-            return arg._series
-        return arg
-
-    def _from_series(self, series: Any) -> Self:
-        return self.__class__(series, is_polars=self._is_polars)
-
-    def __repr__(self) -> str:  # pragma: no cover
-        header = " Narwhals Series                                 "
-        length = len(header)
-        return (
-            "┌"
-            + "─" * length
-            + "┐\n"
-            + f"|{header}|\n"
-            + "| Use `narwhals.to_native()` to see native output |\n"
-            + "└"
-            + "─" * length
-            + "┘"
-        )
-
-    def __len__(self) -> int:
-        return len(self._series)
-
-    @property
-    def dtype(self) -> Any:
-        """
-        Get the data type of the Series.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.dtype
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            Int64
-            >>> func(s_pl)
-            Int64
-        """
-        return to_narwhals_dtype(self._series.dtype, is_polars=self._is_polars)
-
-    @property
-    def name(self) -> str:
-        """
-        Get the name of the Series.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s, name="foo")
-            >>> s_pl = pl.Series("foo", s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.name
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            'foo'
-            >>> func(s_pl)
-            'foo'
-        """
-        return self._series.name  # type: ignore[no-any-return]
-
-    def cast(
-        self,
-        dtype: Any,
-    ) -> Self:
-        """
-        Cast between data types.
-
-        Arguments:
-            dtype: Data type that the object will be cast into.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [True, False, True]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.cast(nw.Int64)
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    1
-            1    0
-            2    1
-            dtype: int64
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [i64]
-            [
-               1
-               0
-               1
-            ]
-        """
-        return self._from_series(
-            self._series.cast(translate_dtype(self.__narwhals_namespace__(), dtype))
-        )
-
-    def to_frame(self) -> DataFrame:
-        """
-        Convert to dataframe.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s, name='a')
-            >>> s_pl = pl.Series('a', s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     df = s.to_frame()
-            ...     return nw.to_native(df)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-               a
-            0  1
-            1  2
-            2  3
-            >>> func(s_pl)
-            shape: (3, 1)
-            ┌─────┐
-            │ a   │
-            │ --- │
-            │ i64 │
-            ╞═════╡
-            │ 1   │
-            │ 2   │
-            │ 3   │
-            └─────┘
-        """
-        from narwhals.dataframe import DataFrame
-
-        return DataFrame(self._series.to_frame())
-
-    def mean(self) -> Any:
-        """
-        Reduce this Series to the mean value.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.mean()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            2.0
-            >>> func(s_pl)
-            2.0
-        """
-        return self._series.mean()
-
-    def any(self) -> Any:
-        """
-        Return whether any of the values in the Series are True.
-
-        Notes:
-          Only works on Series of data type Boolean.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [False, True, False]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.any()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            True
-            >>> func(s_pl)
-            True
-        """
-        return self._series.any()
 
     def all(self) -> Any:
         """
@@ -353,203 +47,6 @@ class Series:
 
         """
         return self._series.all()
-
-    def min(self) -> Any:
-        """
-        Get the minimal value in this Series.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.min()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            1
-            >>> func(s_pl)
-            1
-        """
-        return self._series.min()
-
-    def max(self) -> Any:
-        """
-        Get the maximum value in this Series.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.max()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            3
-            >>> func(s_pl)
-            3
-        """
-        return self._series.max()
-
-    def sum(self) -> Any:
-        """
-        Reduce this Series to the sum value.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.sum()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            6
-            >>> func(s_pl)
-            6
-        """
-        return self._series.sum()
-
-    def std(self, *, ddof: int = 1) -> Any:
-        """
-        Get the standard deviation of this Series.
-
-        Arguments:
-            ddof: “Delta Degrees of Freedom”: the divisor used in the calculation is N - ddof,
-                     where N represents the number of elements.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.std()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            1.0
-            >>> func(s_pl)
-            1.0
-        """
-        return self._series.std(ddof=ddof)
-
-    def is_in(self, other: Any) -> Self:
-        """
-        Check if the elements of this Series are in the other sequence.
-
-        Arguments:
-            other: Sequence of primitive type.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s_pd = pd.Series([1, 2, 3])
-            >>> s_pl = pl.Series([1, 2, 3])
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.is_in([3, 2, 8])
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    False
-            1     True
-            2     True
-            dtype: bool
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [bool]
-            [
-               false
-               true
-               true
-            ]
-        """
-        return self._from_series(self._series.is_in(self._extract_native(other)))
-
-    def drop_nulls(self) -> Self:
-        """
-        Drop all null values.
-
-        See Also:
-          drop_nans
-
-        Notes:
-          A null value is not the same as a NaN value.
-          To drop NaN values, use :func:`drop_nans`.
-
-        Examples:
-          >>> import pandas as pd
-          >>> import polars as pl
-          >>> import numpy as np
-          >>> import narwhals as nw
-          >>> s_pd = pd.Series([2, 4, None, 3, 5])
-          >>> s_pl = pl.Series('a', [2, 4, None, 3, 5])
-
-          Now define a dataframe-agnostic function with a `column` argument for the column to evaluate :
-
-          >>> def func(s_any):
-          ...   s = nw.from_native(s_any, series_only=True)
-          ...   s = s.drop_nulls()
-          ...   return nw.to_native(s)
-
-          Then we can pass either Series (polars or pandas) to `func`:
-
-          >>> func(s_pd)
-          0    2.0
-          1    4.0
-          3    3.0
-          4    5.0
-          dtype: float64
-          >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-          shape: (4,)
-          Series: 'a' [i64]
-          [
-             2
-             4
-             3
-             5
-          ]
-        """
-        return self._from_series(self._series.drop_nulls())
 
     def cum_sum(self) -> Self:
         """
@@ -588,90 +85,77 @@ class Series:
         """
         return self._from_series(self._series.cum_sum())
 
-    def unique(self) -> Self:
-        """
-        Returns unique values
+    def is_unique(self: Self) -> Series:
+        r"""
+        Get a mask of all unique rows in the Series.
 
         Examples:
+            >>> import narwhals as nw
             >>> import pandas as pd
             >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [2, 4, 4, 6]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
+            >>> s_pd = pd.Series([1, 2, 3, 1])
+            >>> s_pl = pl.Series([1, 2, 3, 1])
 
             Let's define a dataframe-agnostic function:
 
             >>> def func(s_any):
-            ...    s = nw.from_native(s_any, series_only=True)
-            ...    s = s.unique()
-            ...    return nw.to_native(s)
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     unique = series.is_unique()
+            ...     return nw.to_native(unique)
 
             We can then pass either pandas or Polars to `func`:
 
-            >>> func(s_pd)
-            0    2
-            1    4
-            2    6
-            dtype: int64
+            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
+            0    False
+            1     True
+            2     True
+            3    False
+            dtype: bool
+
             >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [i64]
+            shape: (4,)
+            Series: '' [bool]
             [
-               2
-               4
-               6
+                false
+                 true
+                 true
+                false
             ]
         """
-        return self._from_series(self._series.unique())
+        return Series(self._series.is_unique())
 
-    def diff(self) -> Self:
-        """
-        Calculate the difference with the previous element, for each element.
+    def is_sorted(self: Self, *, descending: bool = False) -> bool:
+        r"""
+        Check if the Series is sorted.
 
-        Notes:
-            pandas may change the dtype here, for example when introducing missing
-            values in an integer column. To ensure, that the dtype doesn't change,
-            you may want to use `fill_null` and `cast`. For example, to calculate
-            the diff and fill missing values with `0` in a Int64 column, you could
-            do:
-
-            ```python
-            s.diff().fill_null(0).cast(nw.Int64)
-            ```
+        Arguments:
+            descending: Check if the Series is sorted in descending order.
 
         Examples:
+            >>> import narwhals as nw
             >>> import pandas as pd
             >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [2, 4, 3]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
+            >>> unsorted_data = [1, 3, 2]
+            >>> sorted_data = [3, 2, 1]
 
-            We define a dataframe-agnostic function:
+            Let's define a dataframe-agnostic function:
 
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.diff()
-            ...     return nw.to_native(s)
+            >>> def func(s_any, descending=False):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     return series.is_sorted(descending=descending)
 
             We can then pass either pandas or Polars to `func`:
 
-            >>> func(s_pd)
-            0    NaN
-            1    2.0
-            2   -1.0
-            dtype: float64
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [i64]
-            [
-               null
-               2
-               -1
-            ]
+            >>> func(pl.Series(unsorted_data))
+            False
+            >>> func(pl.Series(sorted_data), descending=True)
+            True
+            >>> func(pd.Series(unsorted_data))
+            False
+            >>> func(pd.Series(sorted_data), descending=True)
+            True
         """
-        return self._from_series(self._series.diff())
+        return self._series.is_sorted(descending=descending)  # type: ignore[no-any-return]
 
     def shift(self, n: int) -> Self:
         """
@@ -724,6 +208,570 @@ class Series:
             ]
         """
         return self._from_series(self._series.shift(n))
+
+    def to_pandas(self) -> Any:
+        """
+        Convert to pandas.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s, name='a')
+            >>> s_pl = pl.Series('a', s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     df = s.to_pandas()
+            ...     return df
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    1
+            1    2
+            2    3
+            Name: a, dtype: int64
+            >>> func(s_pl)
+            0    1
+            1    2
+            2    3
+            Name: a, dtype: int64
+        """
+        return self._series.to_pandas()
+
+    def is_in(self, other: Any) -> Self:
+        """
+        Check if the elements of this Series are in the other sequence.
+
+        Arguments:
+            other: Sequence of primitive type.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s_pd = pd.Series([1, 2, 3])
+            >>> s_pl = pl.Series([1, 2, 3])
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.is_in([3, 2, 8])
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    False
+            1     True
+            2     True
+            dtype: bool
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [bool]
+            [
+               false
+               true
+               true
+            ]
+        """
+        return self._from_series(self._series.is_in(self._extract_native(other)))
+
+    def __lt__(self, other: Any) -> Series:  # pragma: no cover (todo)
+        return self._from_series(self._series.__lt__(self._extract_native(other)))
+
+    def __le__(self, other: Any) -> Series:  # pragma: no cover (todo)
+        return self._from_series(self._series.__le__(self._extract_native(other)))
+
+    def __narwhals_namespace__(self) -> Any:
+        if self._is_polars:
+            return get_polars()
+        return self._series.__narwhals_namespace__()
+
+    def is_first_distinct(self: Self) -> Series:
+        r"""
+        Return a boolean mask indicating the first occurrence of each distinct value.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> s_pd = pd.Series([1, 1, 2, 3, 2])
+            >>> s_pl = pl.Series([1, 1, 2, 3, 2])
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     first_distinct = series.is_first_distinct()
+            ...     return nw.to_native(first_distinct)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
+            0     True
+            1    False
+            2     True
+            3     True
+            4    False
+            dtype: bool
+
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (5,)
+            Series: '' [bool]
+            [
+                true
+                false
+                true
+                true
+                false
+            ]
+        """
+        return Series(self._series.is_first_distinct())
+
+    @property
+    def shape(self) -> tuple[int]:
+        """
+        Get the shape of the Series.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.shape
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            (3,)
+            >>> func(s_pl)
+            (3,)
+        """
+        return self._series.shape  # type: ignore[no-any-return]
+
+    def is_empty(self: Self) -> bool:
+        r"""
+        Check if the series is empty.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+
+            Let's define a dataframe-agnostic function that filters rows in which "foo"
+            values are greater than 10, and then checks if the result is empty or not:
+
+            >>> def func(s_any):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     return series.filter(series > 10).is_empty()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> s_pd = pd.Series([1, 2, 3])
+            >>> s_pl = pl.Series([1, 2, 3])
+            >>> func(s_pd), func(s_pl)
+            (True, True)
+
+            >>> s_pd = pd.Series([100, 2, 3])
+            >>> s_pl = pl.Series([100, 2, 3])
+            >>> func(s_pd), func(s_pl)
+            (False, False)
+        """
+        return self._series.is_empty()  # type: ignore[no-any-return]
+
+    def alias(self, name: str) -> Self:
+        """
+        Rename the Series.
+
+        Arguments:
+            name: The new name.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s, name="foo")
+            >>> s_pl = pl.Series("foo", s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.alias("bar")
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    1
+            1    2
+            2    3
+            Name: bar, dtype: int64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: 'bar' [i64]
+            [
+               1
+               2
+               3
+            ]
+        """
+        return self._from_series(self._series.alias(name=name))
+
+    def any(self) -> Any:
+        """
+        Return whether any of the values in the Series are True.
+
+        Notes:
+          Only works on Series of data type Boolean.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [False, True, False]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.any()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            True
+            >>> func(s_pl)
+            True
+        """
+        return self._series.any()
+
+    def min(self) -> Any:
+        """
+        Get the minimal value in this Series.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.min()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            1
+            >>> func(s_pl)
+            1
+        """
+        return self._series.min()
+
+    def unique(self) -> Self:
+        """
+        Returns unique values
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [2, 4, 4, 6]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...    s = nw.from_native(s_any, series_only=True)
+            ...    s = s.unique()
+            ...    return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    2
+            1    4
+            2    6
+            dtype: int64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [i64]
+            [
+               2
+               4
+               6
+            ]
+        """
+        return self._from_series(self._series.unique())
+
+    def _from_series(self, series: Any) -> Self:
+        return self.__class__(series, is_polars=self._is_polars)
+
+    def __ge__(self, other: Any) -> Series:  # pragma: no cover (todo)
+        return self._from_series(self._series.__ge__(self._extract_native(other)))
+
+    def value_counts(
+        self: Self, *, sort: bool = False, parallel: bool = False
+    ) -> DataFrame:
+        r"""
+        Count the occurrences of unique values.
+
+        Arguments:
+            sort: Sort the output by count in descending order. If set to False (default),
+                the order of the output is random.
+            parallel: Execute the computation in parallel. Unused for pandas-like APIs.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> s_pd = pd.Series([1, 1, 2, 3, 2], name="s")
+            >>> s_pl = pl.Series(values=[1, 1, 2, 3, 2], name="s")
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     val_count = series.value_counts(sort=True)
+            ...     return nw.to_native(val_count)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
+               s  count
+            0  1      2
+            1  2      2
+            2  3      1
+
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3, 2)
+            ┌─────┬───────┐
+            │ s   ┆ count │
+            │ --- ┆ ---   │
+            │ i64 ┆ u32   │
+            ╞═════╪═══════╡
+            │ 1   ┆ 2     │
+            │ 2   ┆ 2     │
+            │ 3   ┆ 1     │
+            └─────┴───────┘
+        """
+        from narwhals.dataframe import DataFrame
+
+        return DataFrame(self._series.value_counts(sort=sort, parallel=parallel))
+
+    def max(self) -> Any:
+        """
+        Get the maximum value in this Series.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.max()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            3
+            >>> func(s_pl)
+            3
+        """
+        return self._series.max()
+
+    def __getitem__(self, idx: int | slice) -> Any:
+        if isinstance(idx, int):
+            return self._series[idx]
+        return self._from_series(self._series[idx])
+
+    def filter(self, other: Any) -> Series:
+        """
+        Filter elements in the Series based on a condition.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [4, 10, 15, 34, 50]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.filter(s > 10)
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            2    15
+            3    34
+            4    50
+            dtype: int64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [i64]
+            [
+               15
+               34
+               50
+            ]
+        """
+        return self._from_series(self._series.filter(self._extract_native(other)))
+
+    def __ne__(self, other: object) -> Series:  # type: ignore[override]
+        return self._from_series(self._series.__ne__(self._extract_native(other)))
+
+    def fill_null(self, value: Any) -> Self:
+        """
+        Fill null values using the specified value.
+
+        Arguments:
+            value: Value used to fill null values.
+
+        Notes:
+            pandas and Polars handle null values differently. Polars distinguishes
+            between NaN and Null, whereas pandas doesn't.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, None]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.fill_null(5)
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    1.0
+            1    2.0
+            2    5.0
+            dtype: float64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [i64]
+            [
+               1
+               2
+               5
+            ]
+        """
+        return self._from_series(self._series.fill_null(value))
+
+    def n_unique(self) -> int:
+        """
+        Count the number of unique values.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 2, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.n_unique()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            3
+            >>> func(s_pl)
+            3
+        """
+        return self._series.n_unique()  # type: ignore[no-any-return]
+
+    def zip_with(self, mask: Any, other: Any) -> Self:
+        """
+        Take values from self or other based on the given mask. Where mask evaluates true, take values from self. Where mask evaluates false, take values from other.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> s1_pl = pl.Series([1, 2, 3, 4, 5])
+            >>> s2_pl = pl.Series([5, 4, 3, 2, 1])
+            >>> mask_pl = pl.Series([True, False, True, False, True])
+            >>> s1_pd = pd.Series([1, 2, 3, 4, 5])
+            >>> s2_pd = pd.Series([5, 4, 3, 2, 1])
+            >>> mask_pd = pd.Series([True, False, True, False, True])
+
+            Let's define a dataframe-agnostic function:
+
+            >>> def func(s1_any, mask_any, s2_any):
+            ...     s1 = nw.from_native(s1_any, allow_series=True)
+            ...     mask = nw.from_native(mask_any, series_only=True)
+            ...     s2 = nw.from_native(s2_any, series_only=True)
+            ...     s = s1.zip_with(mask, s2)
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s1_pl, mask_pl, s2_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (5,)
+            Series: '' [i64]
+            [
+               1
+               4
+               3
+               2
+               5
+            ]
+            >>> func(s1_pd, mask_pd, s2_pd)
+            0    1
+            1    4
+            2    3
+            3    2
+            4    5
+            dtype: int64
+        """
+
+        return self._from_series(
+            self._series.zip_with(self._extract_native(mask), self._extract_native(other))
+        )
 
     def sample(
         self,
@@ -784,45 +832,271 @@ class Series:
             self._series.sample(n=n, fraction=fraction, with_replacement=with_replacement)
         )
 
-    def alias(self, name: str) -> Self:
+    def __len__(self) -> int:
+        return len(self._series)
+
+    @property
+    def str(self) -> SeriesStringNamespace:
+        return SeriesStringNamespace(self)
+
+    def drop_nulls(self) -> Self:
         """
-        Rename the Series.
+        Drop all null values.
+
+        See Also:
+          drop_nans
+
+        Notes:
+          A null value is not the same as a NaN value.
+          To drop NaN values, use :func:`drop_nans`.
+
+        Examples:
+          >>> import pandas as pd
+          >>> import polars as pl
+          >>> import numpy as np
+          >>> import narwhals as nw
+          >>> s_pd = pd.Series([2, 4, None, 3, 5])
+          >>> s_pl = pl.Series('a', [2, 4, None, 3, 5])
+
+          Now define a dataframe-agnostic function with a `column` argument for the column to evaluate :
+
+          >>> def func(s_any):
+          ...   s = nw.from_native(s_any, series_only=True)
+          ...   s = s.drop_nulls()
+          ...   return nw.to_native(s)
+
+          Then we can pass either Series (polars or pandas) to `func`:
+
+          >>> func(s_pd)
+          0    2.0
+          1    4.0
+          3    3.0
+          4    5.0
+          dtype: float64
+          >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+          shape: (4,)
+          Series: 'a' [i64]
+          [
+             2
+             4
+             3
+             5
+          ]
+        """
+        return self._from_series(self._series.drop_nulls())
+
+    @property
+    def dt(self) -> SeriesDateTimeNamespace:
+        return SeriesDateTimeNamespace(self)
+
+    def __eq__(self, other: object) -> Series:  # type: ignore[override]
+        return self._from_series(self._series.__eq__(self._extract_native(other)))
+
+    def std(self, *, ddof: int = 1) -> Any:
+        """
+        Get the standard deviation of this Series.
 
         Arguments:
-            name: The new name.
+            ddof: “Delta Degrees of Freedom”: the divisor used in the calculation is N - ddof,
+                     where N represents the number of elements.
 
         Examples:
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
             >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s, name="foo")
-            >>> s_pl = pl.Series("foo", s)
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
 
             We define a library agnostic function:
 
             >>> def func(s_any):
             ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.alias("bar")
+            ...     return s.std()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            1.0
+            >>> func(s_pl)
+            1.0
+        """
+        return self._series.std(ddof=ddof)
+
+    def __and__(self, other: Any) -> Series:  # pragma: no cover (todo)
+        return self._from_series(self._series.__and__(self._extract_native(other)))
+
+    def is_between(
+        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
+    ) -> Self:
+        """
+        Get a boolean mask of the values that are between the given lower/upper bounds.
+
+        Arguments:
+            lower_bound: Lower bound value.
+
+            upper_bound: Upper bound value.
+
+            closed: Define which sides of the interval are closed (inclusive).
+
+        Notes:
+            If the value of the `lower_bound` is greater than that of the `upper_bound`,
+            then the values will be False, as no value can satisfy the condition.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s_pd = pd.Series([1, 2, 3, 4, 5])
+            >>> s_pl = pl.Series([1, 2, 3, 4, 5])
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.is_between(2, 4, 'right')
             ...     return nw.to_native(s)
 
             We can then pass either pandas or Polars to `func`:
 
             >>> func(s_pd)
-            0    1
-            1    2
-            2    3
-            Name: bar, dtype: int64
+            0    False
+            1    False
+            2     True
+            3     True
+            4    False
+            dtype: bool
             >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: 'bar' [i64]
+            shape: (5,)
+            Series: '' [bool]
             [
-               1
-               2
-               3
+               false
+               false
+               true
+               true
+               false
             ]
         """
-        return self._from_series(self._series.alias(name=name))
+        return self._from_series(
+            self._series.is_between(lower_bound, upper_bound, closed=closed)
+        )
+
+    def null_count(self: Self) -> int:
+        r"""
+        Create a new Series that shows the null counts per column.
+
+        Notes:
+            pandas and Polars handle null values differently. Polars distinguishes
+            between NaN and Null, whereas pandas doesn't.
+
+        Examples:
+            >>> import narwhals as nw
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> s_pd = pd.Series([1, None, 3])
+            >>> s_pl = pl.Series([1, None, None])
+
+            Let's define a dataframe-agnostic function that returns the null count of
+            the series:
+
+            >>> def func(s_any):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     return series.null_count()
+
+            We can then pass either pandas or Polars to `func`:
+            >>> func(s_pd)
+            1
+            >>> func(s_pl)
+            2
+        """
+
+        return self._series.null_count()  # type: ignore[no-any-return]
+
+    def to_numpy(self) -> Any:
+        """
+        Convert to numpy.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s, name='a')
+            >>> s_pl = pl.Series('a', s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     df = s.to_numpy()
+            ...     return df
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            array([1, 2, 3]...)
+            >>> func(s_pl)
+            array([1, 2, 3]...)
+        """
+        return self._series.to_numpy()
+
+    def __array__(self, *args: Any, **kwargs: Any) -> np.ndarray:
+        return self._series.to_numpy(*args, **kwargs)
+
+    def __repr__(self) -> str:  # pragma: no cover
+        header = " Narwhals Series                                 "
+        length = len(header)
+        return (
+            "┌"
+            + "─" * length
+            + "┐\n"
+            + f"|{header}|\n"
+            + "| Use `narwhals.to_native()` to see native output |\n"
+            + "└"
+            + "─" * length
+            + "┘"
+        )
+
+    def is_null(self) -> Self:
+        """
+        Returns a boolean Series indicating which values are null.
+
+        Notes:
+            pandas and Polars handle null values differently. Polars distinguishes
+            between NaN and Null, whereas pandas doesn't.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, None]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.is_null()
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    False
+            1    False
+            2     True
+            dtype: bool
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [bool]
+            [
+               false
+               false
+               true
+            ]
+        """
+        return self._from_series(self._series.is_null())
 
     def sort(self, *, descending: bool = False) -> Self:
         """
@@ -885,156 +1159,54 @@ class Series:
             ]
         """
         return self._from_series(self._series.sort(descending=descending))
+    def __init__(
+        self,
+        series: Any,
+        *,
+        is_polars: bool = False,
+    ) -> None:
+        from narwhals._pandas_like.series import PandasSeries
 
-    def is_null(self) -> Self:
-        """
-        Returns a boolean Series indicating which values are null.
-
-        Notes:
-            pandas and Polars handle null values differently. Polars distinguishes
-            between NaN and Null, whereas pandas doesn't.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, None]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.is_null()
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    False
-            1    False
-            2     True
-            dtype: bool
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [bool]
-            [
-               false
-               false
-               true
-            ]
-        """
-        return self._from_series(self._series.is_null())
-
-    def fill_null(self, value: Any) -> Self:
-        """
-        Fill null values using the specified value.
-
-        Arguments:
-            value: Value used to fill null values.
-
-        Notes:
-            pandas and Polars handle null values differently. Polars distinguishes
-            between NaN and Null, whereas pandas doesn't.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, None]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.fill_null(5)
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    1.0
-            1    2.0
-            2    5.0
-            dtype: float64
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [i64]
-            [
-               1
-               2
-               5
-            ]
-        """
-        return self._from_series(self._series.fill_null(value))
-
-    def is_between(
-        self, lower_bound: Any, upper_bound: Any, closed: str = "both"
-    ) -> Self:
-        """
-        Get a boolean mask of the values that are between the given lower/upper bounds.
-
-        Arguments:
-            lower_bound: Lower bound value.
-
-            upper_bound: Upper bound value.
-
-            closed: Define which sides of the interval are closed (inclusive).
-
-        Notes:
-            If the value of the `lower_bound` is greater than that of the `upper_bound`,
-            then the values will be False, as no value can satisfy the condition.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s_pd = pd.Series([1, 2, 3, 4, 5])
-            >>> s_pl = pl.Series([1, 2, 3, 4, 5])
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.is_between(2, 4, 'right')
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    False
-            1    False
-            2     True
-            3     True
-            4    False
-            dtype: bool
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (5,)
-            Series: '' [bool]
-            [
-               false
-               false
-               true
-               true
-               false
-            ]
-        """
-        return self._from_series(
-            self._series.is_between(lower_bound, upper_bound, closed=closed)
+        self._is_polars = is_polars
+        if hasattr(series, "__narwhals_series__"):
+            self._series = series.__narwhals_series__()
+            return
+        if is_polars or (
+            (pl := get_polars()) is not None and isinstance(series, pl.Series)
+        ):
+            self._series = series
+            self._is_polars = True
+            return
+        if (pd := get_pandas()) is not None and isinstance(series, pd.Series):
+            self._series = PandasSeries(series, implementation="pandas")
+            return
+        if (pd := get_modin()) is not None and isinstance(
+            series, pd.Series
+        ):  # pragma: no cover
+            self._series = PandasSeries(series, implementation="modin")
+            return
+        if (pd := get_cudf()) is not None and isinstance(
+            series, pd.Series
+        ):  # pragma: no cover
+            self._series = PandasSeries(series, implementation="cudf")
+            return
+        msg = (  # pragma: no cover
+            f"Expected pandas, Polars, modin, or cuDF Series, got: {type(series)}. "
+            "If passing something which is not already a Series, but is convertible "
+            "to one, you must specify `implementation=` "
+            "(e.g. `nw.Series([1,2,3], implementation='polars')`)"
         )
+        raise TypeError(msg)  # pragma: no cover
 
-    def n_unique(self) -> int:
+    def sum(self) -> Any:
         """
-        Count the number of unique values.
+        Reduce this Series to the sum value.
 
         Examples:
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
-            >>> s = [1, 2, 2, 3]
+            >>> s = [1, 2, 3]
             >>> s_pd = pd.Series(s)
             >>> s_pl = pl.Series(s)
 
@@ -1042,323 +1214,58 @@ class Series:
 
             >>> def func(s_any):
             ...     s = nw.from_native(s_any, series_only=True)
-            ...     return s.n_unique()
+            ...     return s.sum()
 
             We can then pass either pandas or Polars to `func`:
 
             >>> func(s_pd)
-            3
+            6
             >>> func(s_pl)
-            3
+            6
         """
-        return self._series.n_unique()  # type: ignore[no-any-return]
+        return self._series.sum()
 
-    def to_numpy(self) -> Any:
+    @property
+    def dtype(self) -> Any:
         """
-        Convert to numpy.
+        Get the data type of the Series.
 
         Examples:
             >>> import pandas as pd
             >>> import polars as pl
             >>> import narwhals as nw
             >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s, name='a')
-            >>> s_pl = pl.Series('a', s)
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
 
             We define a library agnostic function:
 
             >>> def func(s_any):
             ...     s = nw.from_native(s_any, series_only=True)
-            ...     df = s.to_numpy()
-            ...     return df
+            ...     return s.dtype
 
             We can then pass either pandas or Polars to `func`:
 
             >>> func(s_pd)
-            array([1, 2, 3]...)
+            Int64
             >>> func(s_pl)
-            array([1, 2, 3]...)
+            Int64
         """
-        return self._series.to_numpy()
+        return to_narwhals_dtype(self._series.dtype, is_polars=self._is_polars)
 
-    def to_pandas(self) -> Any:
-        """
-        Convert to pandas.
+    def _extract_native(self, arg: Any) -> Any:
+        from narwhals.series import Series
 
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [1, 2, 3]
-            >>> s_pd = pd.Series(s, name='a')
-            >>> s_pl = pl.Series('a', s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     df = s.to_pandas()
-            ...     return df
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            0    1
-            1    2
-            2    3
-            Name: a, dtype: int64
-            >>> func(s_pl)
-            0    1
-            1    2
-            2    3
-            Name: a, dtype: int64
-        """
-        return self._series.to_pandas()
-
-    def __eq__(self, other: object) -> Series:  # type: ignore[override]
-        return self._from_series(self._series.__eq__(self._extract_native(other)))
-
-    def __ne__(self, other: object) -> Series:  # type: ignore[override]
-        return self._from_series(self._series.__ne__(self._extract_native(other)))
-
-    def __gt__(self, other: Any) -> Series:
-        return self._from_series(self._series.__gt__(self._extract_native(other)))
-
-    def __ge__(self, other: Any) -> Series:  # pragma: no cover (todo)
-        return self._from_series(self._series.__ge__(self._extract_native(other)))
-
-    def __lt__(self, other: Any) -> Series:  # pragma: no cover (todo)
-        return self._from_series(self._series.__lt__(self._extract_native(other)))
-
-    def __le__(self, other: Any) -> Series:  # pragma: no cover (todo)
-        return self._from_series(self._series.__le__(self._extract_native(other)))
-
-    def __and__(self, other: Any) -> Series:  # pragma: no cover (todo)
-        return self._from_series(self._series.__and__(self._extract_native(other)))
-
-    def __or__(self, other: Any) -> Series:  # pragma: no cover (todo)
-        return self._from_series(self._series.__or__(self._extract_native(other)))
+        if isinstance(arg, Series):
+            return arg._series
+        return arg
 
     # unary
     def __invert__(self) -> Series:
         return self._from_series(self._series.__invert__())
 
-    def filter(self, other: Any) -> Series:
-        """
-        Filter elements in the Series based on a condition.
-
-        Examples:
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> import narwhals as nw
-            >>> s = [4, 10, 15, 34, 50]
-            >>> s_pd = pd.Series(s)
-            >>> s_pl = pl.Series(s)
-
-            We define a library agnostic function:
-
-            >>> def func(s_any):
-            ...     s = nw.from_native(s_any, series_only=True)
-            ...     s = s.filter(s > 10)
-            ...     return nw.to_native(s)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)
-            2    15
-            3    34
-            4    50
-            dtype: int64
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3,)
-            Series: '' [i64]
-            [
-               15
-               34
-               50
-            ]
-        """
-        return self._from_series(self._series.filter(self._extract_native(other)))
-
-    # --- descriptive ---
-    def is_duplicated(self: Self) -> Series:
-        r"""
-        Get a mask of all duplicated rows in the Series.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> s_pd = pd.Series([1, 2, 3, 1])
-            >>> s_pl = pl.Series([1, 2, 3, 1])
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     duplicated = series.is_duplicated()
-            ...     return nw.to_native(duplicated)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
-            0     True
-            1    False
-            2    False
-            3     True
-            dtype: bool
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (4,)
-            Series: '' [bool]
-            [
-                true
-                false
-                false
-                true
-            ]
-        """
-        return Series(self._series.is_duplicated())
-
-    def is_empty(self: Self) -> bool:
-        r"""
-        Check if the series is empty.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-
-            Let's define a dataframe-agnostic function that filters rows in which "foo"
-            values are greater than 10, and then checks if the result is empty or not:
-
-            >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     return series.filter(series > 10).is_empty()
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> s_pd = pd.Series([1, 2, 3])
-            >>> s_pl = pl.Series([1, 2, 3])
-            >>> func(s_pd), func(s_pl)
-            (True, True)
-
-            >>> s_pd = pd.Series([100, 2, 3])
-            >>> s_pl = pl.Series([100, 2, 3])
-            >>> func(s_pd), func(s_pl)
-            (False, False)
-        """
-        return self._series.is_empty()  # type: ignore[no-any-return]
-
-    def is_unique(self: Self) -> Series:
-        r"""
-        Get a mask of all unique rows in the Series.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> s_pd = pd.Series([1, 2, 3, 1])
-            >>> s_pl = pl.Series([1, 2, 3, 1])
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     unique = series.is_unique()
-            ...     return nw.to_native(unique)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
-            0    False
-            1     True
-            2     True
-            3    False
-            dtype: bool
-
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (4,)
-            Series: '' [bool]
-            [
-                false
-                 true
-                 true
-                false
-            ]
-        """
-        return Series(self._series.is_unique())
-
-    def null_count(self: Self) -> int:
-        r"""
-        Create a new Series that shows the null counts per column.
-
-        Notes:
-            pandas and Polars handle null values differently. Polars distinguishes
-            between NaN and Null, whereas pandas doesn't.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> s_pd = pd.Series([1, None, 3])
-            >>> s_pl = pl.Series([1, None, None])
-
-            Let's define a dataframe-agnostic function that returns the null count of
-            the series:
-
-            >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     return series.null_count()
-
-            We can then pass either pandas or Polars to `func`:
-            >>> func(s_pd)
-            1
-            >>> func(s_pl)
-            2
-        """
-
-        return self._series.null_count()  # type: ignore[no-any-return]
-
-    def is_first_distinct(self: Self) -> Series:
-        r"""
-        Return a boolean mask indicating the first occurrence of each distinct value.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> s_pd = pd.Series([1, 1, 2, 3, 2])
-            >>> s_pl = pl.Series([1, 1, 2, 3, 2])
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     first_distinct = series.is_first_distinct()
-            ...     return nw.to_native(first_distinct)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
-            0     True
-            1    False
-            2     True
-            3     True
-            4    False
-            dtype: bool
-
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (5,)
-            Series: '' [bool]
-            [
-                true
-                false
-                true
-                true
-                false
-            ]
-        """
-        return Series(self._series.is_first_distinct())
+    def __or__(self, other: Any) -> Series:  # pragma: no cover (todo)
+        return self._from_series(self._series.__or__(self._extract_native(other)))
 
     def is_last_distinct(self: Self) -> Series:
         r"""
@@ -1401,87 +1308,150 @@ class Series:
         """
         return Series(self._series.is_last_distinct())
 
-    def is_sorted(self: Self, *, descending: bool = False) -> bool:
-        r"""
-        Check if the Series is sorted.
-
-        Arguments:
-            descending: Check if the Series is sorted in descending order.
-
-        Examples:
-            >>> import narwhals as nw
-            >>> import pandas as pd
-            >>> import polars as pl
-            >>> unsorted_data = [1, 3, 2]
-            >>> sorted_data = [3, 2, 1]
-
-            Let's define a dataframe-agnostic function:
-
-            >>> def func(s_any, descending=False):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     return series.is_sorted(descending=descending)
-
-            We can then pass either pandas or Polars to `func`:
-
-            >>> func(pl.Series(unsorted_data))
-            False
-            >>> func(pl.Series(sorted_data), descending=True)
-            True
-            >>> func(pd.Series(unsorted_data))
-            False
-            >>> func(pd.Series(sorted_data), descending=True)
-            True
+    def to_frame(self) -> DataFrame:
         """
-        return self._series.is_sorted(descending=descending)  # type: ignore[no-any-return]
-
-    def value_counts(
-        self: Self, *, sort: bool = False, parallel: bool = False
-    ) -> DataFrame:
-        r"""
-        Count the occurrences of unique values.
-
-        Arguments:
-            sort: Sort the output by count in descending order. If set to False (default),
-                the order of the output is random.
-            parallel: Execute the computation in parallel. Unused for pandas-like APIs.
+        Convert to dataframe.
 
         Examples:
-            >>> import narwhals as nw
             >>> import pandas as pd
             >>> import polars as pl
-            >>> s_pd = pd.Series([1, 1, 2, 3, 2], name="s")
-            >>> s_pl = pl.Series(values=[1, 1, 2, 3, 2], name="s")
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s, name='a')
+            >>> s_pl = pl.Series('a', s)
 
-            Let's define a dataframe-agnostic function:
+            We define a library agnostic function:
 
             >>> def func(s_any):
-            ...     series = nw.from_native(s_any, allow_series=True)
-            ...     val_count = series.value_counts(sort=True)
-            ...     return nw.to_native(val_count)
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     df = s.to_frame()
+            ...     return nw.to_native(df)
 
             We can then pass either pandas or Polars to `func`:
 
-            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
-               s  count
-            0  1      2
-            1  2      2
-            2  3      1
-
-            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (3, 2)
-            ┌─────┬───────┐
-            │ s   ┆ count │
-            │ --- ┆ ---   │
-            │ i64 ┆ u32   │
-            ╞═════╪═══════╡
-            │ 1   ┆ 2     │
-            │ 2   ┆ 2     │
-            │ 3   ┆ 1     │
-            └─────┴───────┘
+            >>> func(s_pd)
+               a
+            0  1
+            1  2
+            2  3
+            >>> func(s_pl)
+            shape: (3, 1)
+            ┌─────┐
+            │ a   │
+            │ --- │
+            │ i64 │
+            ╞═════╡
+            │ 1   │
+            │ 2   │
+            │ 3   │
+            └─────┘
         """
         from narwhals.dataframe import DataFrame
 
-        return DataFrame(self._series.value_counts(sort=sort, parallel=parallel))
+        return DataFrame(self._series.to_frame())
+
+    @property
+    def name(self) -> str:
+        """
+        Get the name of the Series.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s, name="foo")
+            >>> s_pl = pl.Series("foo", s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.name
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            'foo'
+            >>> func(s_pl)
+            'foo'
+        """
+        return self._series.name  # type: ignore[no-any-return]
+
+    def mean(self) -> Any:
+        """
+        Reduce this Series to the mean value.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [1, 2, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     return s.mean()
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            2.0
+            >>> func(s_pl)
+            2.0
+        """
+        return self._series.mean()
+
+    def cast(
+        self,
+        dtype: Any,
+    ) -> Self:
+        """
+        Cast between data types.
+
+        Arguments:
+            dtype: Data type that the object will be cast into.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [True, False, True]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.cast(nw.Int64)
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    1
+            1    0
+            2    1
+            dtype: int64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [i64]
+            [
+               1
+               0
+               1
+            ]
+        """
+        return self._from_series(
+            self._series.cast(translate_dtype(self.__narwhals_namespace__(), dtype))
+        )
+
+    def __gt__(self, other: Any) -> Series:
+        return self._from_series(self._series.__gt__(self._extract_native(other)))
 
     def quantile(
         self,
@@ -1527,62 +1497,92 @@ class Series:
         """
         return self._series.quantile(quantile=quantile, interpolation=interpolation)
 
-    def zip_with(self, mask: Any, other: Any) -> Self:
+    def diff(self) -> Self:
         """
-        Take values from self or other based on the given mask. Where mask evaluates true, take values from self. Where mask evaluates false, take values from other.
+        Calculate the difference with the previous element, for each element.
+
+        Notes:
+            pandas may change the dtype here, for example when introducing missing
+            values in an integer column. To ensure, that the dtype doesn't change,
+            you may want to use `fill_null` and `cast`. For example, to calculate
+            the diff and fill missing values with `0` in a Int64 column, you could
+            do:
+
+            ```python
+            s.diff().fill_null(0).cast(nw.Int64)
+            ```
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = [2, 4, 3]
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a dataframe-agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.diff()
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    NaN
+            1    2.0
+            2   -1.0
+            dtype: float64
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [i64]
+            [
+               null
+               2
+               -1
+            ]
+        """
+        return self._from_series(self._series.diff())
+
+    # --- descriptive ---
+    def is_duplicated(self: Self) -> Series:
+        r"""
+        Get a mask of all duplicated rows in the Series.
 
         Examples:
             >>> import narwhals as nw
             >>> import pandas as pd
             >>> import polars as pl
-            >>> s1_pl = pl.Series([1, 2, 3, 4, 5])
-            >>> s2_pl = pl.Series([5, 4, 3, 2, 1])
-            >>> mask_pl = pl.Series([True, False, True, False, True])
-            >>> s1_pd = pd.Series([1, 2, 3, 4, 5])
-            >>> s2_pd = pd.Series([5, 4, 3, 2, 1])
-            >>> mask_pd = pd.Series([True, False, True, False, True])
+            >>> s_pd = pd.Series([1, 2, 3, 1])
+            >>> s_pl = pl.Series([1, 2, 3, 1])
 
             Let's define a dataframe-agnostic function:
 
-            >>> def func(s1_any, mask_any, s2_any):
-            ...     s1 = nw.from_native(s1_any, allow_series=True)
-            ...     mask = nw.from_native(mask_any, series_only=True)
-            ...     s2 = nw.from_native(s2_any, series_only=True)
-            ...     s = s1.zip_with(mask, s2)
-            ...     return nw.to_native(s)
+            >>> def func(s_any):
+            ...     series = nw.from_native(s_any, allow_series=True)
+            ...     duplicated = series.is_duplicated()
+            ...     return nw.to_native(duplicated)
 
             We can then pass either pandas or Polars to `func`:
 
-            >>> func(s1_pl, mask_pl, s2_pl)  # doctest: +NORMALIZE_WHITESPACE
-            shape: (5,)
-            Series: '' [i64]
+            >>> func(s_pd)  # doctest: +NORMALIZE_WHITESPACE
+            0     True
+            1    False
+            2    False
+            3     True
+            dtype: bool
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (4,)
+            Series: '' [bool]
             [
-               1
-               4
-               3
-               2
-               5
+                true
+                false
+                false
+                true
             ]
-            >>> func(s1_pd, mask_pd, s2_pd)
-            0    1
-            1    4
-            2    3
-            3    2
-            4    5
-            dtype: int64
         """
-
-        return self._from_series(
-            self._series.zip_with(self._extract_native(mask), self._extract_native(other))
-        )
-
-    @property
-    def str(self) -> SeriesStringNamespace:
-        return SeriesStringNamespace(self)
-
-    @property
-    def dt(self) -> SeriesDateTimeNamespace:
-        return SeriesDateTimeNamespace(self)
+        return Series(self._series.is_duplicated())
 
 
 class SeriesStringNamespace:
