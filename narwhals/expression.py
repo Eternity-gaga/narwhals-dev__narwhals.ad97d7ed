@@ -157,7 +157,8 @@ class Expr:
             lambda plx: self._call(plx).__add__(extract_native(plx, other))
         )
 
-    def __radd__(self, other: Any) -> Expr:
+    def __radd__(self, other: Any) ->Expr:
+        """TODO: Implement this function"""
         return self.__class__(
             lambda plx: self._call(plx).__radd__(extract_native(plx, other))
         )
