@@ -1264,7 +1264,7 @@ class DataFrame(BaseFrame):
 
     # --- descriptive ---
     def is_duplicated(self: Self) -> Series:
-        r"""
+        """
         Get a mask of all duplicated rows in this DataFrame.
 
         Examples:
@@ -1311,7 +1311,6 @@ class DataFrame(BaseFrame):
             ]
         """
         from narwhals.series import Series
-
         return Series(self._dataframe.is_duplicated())
 
     def is_empty(self: Self) -> bool:
