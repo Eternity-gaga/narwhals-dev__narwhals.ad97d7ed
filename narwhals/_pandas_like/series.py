@@ -82,15 +82,15 @@ class PandasSeries:
         self._series = series
         self._implementation = implementation
         self._use_copy_false = False
-        if self._implementation == "pandas":
+        if self._implementation == "pandas":  # pragma: no cover
+            pass
+        else:
             pd = get_pandas()
 
-            if parse_version(pd.__version__) < parse_version("3.0.0"):
-                self._use_copy_false = True
-            else:  # pragma: no cover
+            if parse_version(pd.__version__) < parse_version("3.0.0"):  # pragma: no cover
                 pass
-        else:  # pragma: no cover
-            pass
+            else:
+                self._use_copy_false = True
 
     def __narwhals_namespace__(self) -> PandasNamespace:
         from narwhals._pandas_like.namespace import PandasNamespace
@@ -474,11 +474,9 @@ class PandasSeries:
             implementation=self._implementation,
         )
 
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Any:
+    def quantile(self: Self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Any:
+        """TODO: Implement this function"""
         return self._series.quantile(q=quantile, interpolation=interpolation)
 
     def zip_with(self: Self, mask: Any, other: Any) -> PandasSeries:
