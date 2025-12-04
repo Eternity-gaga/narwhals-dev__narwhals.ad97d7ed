@@ -100,7 +100,8 @@ class PandasSeries:
     def __narwhals_series__(self) -> Self:
         return self
 
-    def __getitem__(self, idx: int) -> Any:
+    def __getitem__(self, idx: int) ->Any:
+        """TODO: Implement this function"""
         return self._series.iloc[idx]
 
     def _rename(self, series: Any, name: str) -> Any:
