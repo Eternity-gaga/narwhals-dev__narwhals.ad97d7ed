@@ -577,26 +577,6 @@ class PandasSeriesDateTimeNamespace:
             self._series._series.__class__(result, dtype=dtype, name=year_start.name)
         )
 
-    def total_minutes(self) -> PandasSeries:
-        s = self._series._series.dt.total_seconds()
-        s_sign = (
-            2 * (s > 0).astype(int) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 60
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int)
-        return self._series._from_series(s_abs * s_sign)
-
-    def total_seconds(self) -> PandasSeries:
-        s = self._series._series.dt.total_seconds()
-        s_sign = (
-            2 * (s > 0).astype(int) - 1
-        )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
-        if ~s.isna().any():
-            s_abs = s_abs.astype(int)
-        return self._series._from_series(s_abs * s_sign)
-
     def total_milliseconds(self) -> PandasSeries:
         s = self._series._series.dt.total_seconds() * 1e3
         s_sign = (
