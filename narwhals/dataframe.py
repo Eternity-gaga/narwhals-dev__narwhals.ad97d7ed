@@ -32,33 +32,27 @@ class BaseFrame:
     _dataframe: Any
     _is_polars: bool
 
-    def __len__(self) -> Any:
-        return self._dataframe.__len__()
+    @property
+    def schema(self) -> dict[str, DType]:
+        return {
+            k: to_narwhals_dtype(v, is_polars=self._is_polars)
+            for k, v in self._dataframe.schema.items()
+        }
 
-    def __native_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._dataframe.__native_namespace__()
-
-    def __narwhals_namespace__(self) -> Any:
-        if self._is_polars:
-            return get_polars()
-        return self._dataframe.__narwhals_namespace__()
-
-    def _from_dataframe(self, df: Any) -> Self:
-        # construct, preserving properties
-        return self.__class__(  # type: ignore[call-arg]
-            df,
-            is_polars=self._is_polars,
+    def lazy(self) -> LazyFrame:
+        return LazyFrame(
+            self._dataframe.lazy(),
         )
 
-    def _flatten_and_extract(self, *args: Any, **kwargs: Any) -> Any:
-        """Process `args` and `kwargs`, extracting underlying objects as we go."""
-        from narwhals.utils import flatten
-
-        args = [self._extract_native(v) for v in flatten(args)]  # type: ignore[assignment]
-        kwargs = {k: self._extract_native(v) for k, v in kwargs.items()}
-        return args, kwargs
+    def select(
+        self,
+        *exprs: IntoExpr | Iterable[IntoExpr],
+        **named_exprs: IntoExpr,
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_dataframe(
+            self._dataframe.select(*exprs, **named_exprs),
+        )
 
     def _extract_native(self, arg: Any) -> Any:
         from narwhals.expression import Expr
@@ -80,15 +74,27 @@ class BaseFrame:
             raise TypeError(msg)
         return arg
 
-    @property
-    def schema(self) -> dict[str, DType]:
-        return {
-            k: to_narwhals_dtype(v, is_polars=self._is_polars)
-            for k, v in self._dataframe.schema.items()
-        }
+    def __len__(self) -> Any:
+        return self._dataframe.__len__()
 
-    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
-        return function(self, *args, **kwargs)
+    def __native_namespace__(self) -> Any:
+        if self._is_polars:
+            return get_polars()
+        return self._dataframe.__native_namespace__()
+
+    def with_columns(
+        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
+    ) -> Self:
+        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
+        return self._from_dataframe(
+            self._dataframe.with_columns(*exprs, **named_exprs),
+        )
+
+    def rename(self, mapping: dict[str, str]) -> Self:
+        return self._from_dataframe(self._dataframe.rename(mapping))
+
+    def unique(self, subset: str | list[str]) -> Self:
+        return self._from_dataframe(self._dataframe.unique(subset=subset))
 
     def with_row_index(self, name: str = "index") -> Self:
         if self._is_polars and parse_version(get_polars().__version__) < parse_version(
@@ -101,54 +107,27 @@ class BaseFrame:
             self._dataframe.with_row_index(name),
         )
 
+    def pipe(self, function: Callable[[Any], Self], *args: Any, **kwargs: Any) -> Self:
+        return function(self, *args, **kwargs)
+
+    def __narwhals_namespace__(self) -> Any:
+        if self._is_polars:
+            return get_polars()
+        return self._dataframe.__narwhals_namespace__()
+
     def drop_nulls(self) -> Self:
         return self._from_dataframe(
             self._dataframe.drop_nulls(),
         )
 
-    @property
-    def columns(self) -> list[str]:
-        return self._dataframe.columns  # type: ignore[no-any-return]
-
-    def lazy(self) -> LazyFrame:
-        return LazyFrame(
-            self._dataframe.lazy(),
-        )
-
-    def with_columns(
-        self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_dataframe(
-            self._dataframe.with_columns(*exprs, **named_exprs),
-        )
-
-    def select(
-        self,
-        *exprs: IntoExpr | Iterable[IntoExpr],
-        **named_exprs: IntoExpr,
-    ) -> Self:
-        exprs, named_exprs = self._flatten_and_extract(*exprs, **named_exprs)
-        return self._from_dataframe(
-            self._dataframe.select(*exprs, **named_exprs),
-        )
-
-    def rename(self, mapping: dict[str, str]) -> Self:
-        return self._from_dataframe(self._dataframe.rename(mapping))
-
-    def head(self, n: int) -> Self:
-        return self._from_dataframe(self._dataframe.head(n))
-
     def drop(self, *columns: str | Iterable[str]) -> Self:
         return self._from_dataframe(self._dataframe.drop(*columns))
 
-    def unique(self, subset: str | list[str]) -> Self:
-        return self._from_dataframe(self._dataframe.unique(subset=subset))
-
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
-        predicates, _ = self._flatten_and_extract(*predicates)
-        return self._from_dataframe(
-            self._dataframe.filter(*predicates),
+    def _from_dataframe(self, df: Any) -> Self:
+        # construct, preserving properties
+        return self.__class__(  # type: ignore[call-arg]
+            df,
+            is_polars=self._is_polars,
         )
 
     def sort(
@@ -160,6 +139,10 @@ class BaseFrame:
         return self._from_dataframe(
             self._dataframe.sort(by, *more_by, descending=descending)
         )
+
+    @property
+    def columns(self) -> list[str]:
+        return self._dataframe.columns  # type: ignore[no-any-return]
 
     def join(
         self,
@@ -179,6 +162,23 @@ class BaseFrame:
                 left_on=left_on,
                 right_on=right_on,
             )
+        )
+
+    def _flatten_and_extract(self, *args: Any, **kwargs: Any) -> Any:
+        """Process `args` and `kwargs`, extracting underlying objects as we go."""
+        from narwhals.utils import flatten
+
+        args = [self._extract_native(v) for v in flatten(args)]  # type: ignore[assignment]
+        kwargs = {k: self._extract_native(v) for k, v in kwargs.items()}
+        return args, kwargs
+
+    def head(self, n: int) -> Self:
+        return self._from_dataframe(self._dataframe.head(n))
+
+    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
+        predicates, _ = self._flatten_and_extract(*predicates)
+        return self._from_dataframe(
+            self._dataframe.filter(*predicates),
         )
 
 
