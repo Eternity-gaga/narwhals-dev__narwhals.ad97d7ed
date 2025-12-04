@@ -558,11 +558,9 @@ class PandasSeriesDateTimeNamespace:
         return self._series._from_series(self._series._series.dt.microsecond)
 
     def nanosecond(self) -> PandasSeries:
+        """Returns the nanosecond component of the datetime values."""
         return self._series._from_series(
-            (
-                (self._series._series.dt.microsecond * 1_000)
-                + self._series._series.dt.nanosecond
-            ),
+            self._series._series.dt.nanosecond,
         )
 
     def ordinal_day(self) -> PandasSeries:
