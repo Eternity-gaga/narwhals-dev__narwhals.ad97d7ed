@@ -1522,7 +1522,7 @@ class LazyFrame(BaseFrame):
             msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(df)}"
             raise TypeError(msg)
 
-    def __repr__(self) -> str:  # pragma: no cover
+    def __repr__(self) -> str:
         header = " Narwhals LazyFrame                            "
         length = len(header)
         return (
