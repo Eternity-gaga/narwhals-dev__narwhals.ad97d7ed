@@ -2271,7 +2271,7 @@ class ExprDateTimeNamespace:
             We can then pass either pandas or Polars to `func`:
 
             >>> func(df_pd)
-                                   a  a_total_microseconds
+                                       a  a_total_microseconds
             0 0 days 00:00:00.000010                    10
             1 0 days 00:00:00.001200                  1200
             >>> func(df_pl)
