@@ -98,17 +98,6 @@ class PandasDataFrame:
                 implementation=self._implementation,
             )
 
-        elif isinstance(item, (range, slice)):
-            from narwhals._pandas_like.dataframe import PandasDataFrame
-
-            return PandasDataFrame(
-                self._dataframe.iloc[item], implementation=self._implementation
-            )
-
-        else:  # pragma: no cover
-            msg = f"Expected str, range or slice, got: {type(item)}"
-            raise TypeError(msg)
-
     # --- properties ---
     @property
     def columns(self) -> list[str]:
