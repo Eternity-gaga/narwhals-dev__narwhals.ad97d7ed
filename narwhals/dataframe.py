@@ -182,7 +182,7 @@ class BaseFrame:
         )
 
 
-class DataFrame(BaseFrame):
+class DataFrame():
     r"""
     Two-dimensional data structure representing data as a table with rows and columns.
 
