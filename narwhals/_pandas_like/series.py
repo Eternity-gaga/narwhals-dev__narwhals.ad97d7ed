@@ -315,7 +315,8 @@ class PandasSeries:
         ser = self._series
         return ser.min()
 
-    def max(self) -> Any:
+    def max(self) ->Any:
+        """TODO: Implement this function"""
         ser = self._series
         return ser.max()
 
@@ -555,7 +556,9 @@ class PandasSeriesDateTimeNamespace:
         )
 
     def microsecond(self) -> PandasSeries:
-        return self._series._from_series(self._series._series.dt.microsecond)
+        return self._series._from_series(
+            self._series._series.dt.microsecond,
+        )
 
     def nanosecond(self) -> PandasSeries:
         return self._series._from_series(

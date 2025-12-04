@@ -77,7 +77,8 @@ class PandasExpr:
     def __ne__(self, other: PandasExpr | Any) -> Self:  # type: ignore[override]
         return reuse_series_implementation(self, "__ne__", other=other)
 
-    def __ge__(self, other: PandasExpr | Any) -> Self:
+    def __ge__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__ge__", other=other)
 
     def __gt__(self, other: PandasExpr | Any) -> Self:
@@ -107,7 +108,8 @@ class PandasExpr:
     def __radd__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__radd__", other=other)
 
-    def __sub__(self, other: PandasExpr | Any) -> Self:
+    def __sub__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__sub__", other=other)
 
     def __rsub__(self, other: Any) -> Self:
@@ -146,6 +148,7 @@ class PandasExpr:
     # Unary
 
     def __invert__(self) -> Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__invert__")
 
     # Reductions
@@ -364,6 +367,7 @@ class PandasExprDateTimeNamespace:
         return reuse_series_namespace_implementation(self._expr, "dt", "total_minutes")
 
     def total_seconds(self) -> PandasExpr:
+        """Returns the total duration of each element expressed in seconds."""
         return reuse_series_namespace_implementation(self._expr, "dt", "total_seconds")
 
     def total_milliseconds(self) -> PandasExpr:
