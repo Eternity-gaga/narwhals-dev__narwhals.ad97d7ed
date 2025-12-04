@@ -431,8 +431,9 @@ class PandasSeries:
         raise AssertionError(msg)
 
     # --- descriptive ---
-    def is_duplicated(self: Self) -> Self:
-        return self._from_series(self._series.duplicated(keep=False))
+    def is_duplicated(self: Self) ->Self:
+        """TODO: Implement this function"""
+        return self._from_series(self._series.duplicated())
 
     def is_empty(self: Self) -> bool:
         return self._series.empty  # type: ignore[no-any-return]
