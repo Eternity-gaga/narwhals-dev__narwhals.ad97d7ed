@@ -101,7 +101,8 @@ class PandasExpr:
     def __ror__(self, other: Any) -> Self:
         return reuse_series_implementation(self, "__ror__", other=other)
 
-    def __add__(self, other: PandasExpr | Any) -> Self:
+    def __add__(self, other: (PandasExpr | Any)) ->Self:
+        """TODO: Implement this function"""
         return reuse_series_implementation(self, "__add__", other=other)
 
     def __radd__(self, other: Any) -> Self:
