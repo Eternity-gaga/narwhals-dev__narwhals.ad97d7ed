@@ -58,8 +58,6 @@ class PandasDataFrame:
             return get_pandas()
         if self._implementation == "modin":  # pragma: no cover
             return get_modin()
-        if self._implementation == "cudf":  # pragma: no cover
-            return get_cudf()
         msg = f"Expected pandas/modin/cudf, got: {type(self._implementation)}"  # pragma: no cover
         raise AssertionError(msg)
 
