@@ -487,7 +487,8 @@ class PandasSeries:
         return self._from_series(res)
 
     @property
-    def str(self) -> PandasSeriesStringNamespace:
+    def str(self) ->PandasSeriesStringNamespace:
+        """TODO: Implement this function"""
         return PandasSeriesStringNamespace(self)
 
     @property
