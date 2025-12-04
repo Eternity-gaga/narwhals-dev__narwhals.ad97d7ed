@@ -28,56 +28,41 @@ POLARS_TO_PANDAS_AGGREGATIONS = {
 
 
 class PandasGroupBy:
+
     def __init__(self, df: PandasDataFrame, keys: list[str]) -> None:
         self._df = df
-        self._keys = list(keys)
-        self._grouped = self._df._dataframe.groupby(
-            list(self._keys),
-            sort=False,
-            as_index=True,
-        )
+        self._keys = keys
+        self._grouped = df._dataframe.groupby(keys)
 
-    def agg(
-        self,
-        *aggs: IntoPandasExpr | Iterable[IntoPandasExpr],
-        **named_aggs: IntoPandasExpr,
-    ) -> PandasDataFrame:
-        exprs = parse_into_exprs(
-            self._df._implementation,
-            *aggs,
-            **named_aggs,
-        )
-        implementation: str = self._df._implementation
-        output_names: list[str] = copy(self._keys)
+    def agg(self, *aggs: (IntoPandasExpr | Iterable[IntoPandasExpr]), **
+        named_aggs: IntoPandasExpr) -> PandasDataFrame:
+        pd = get_pandas()
+        exprs = parse_into_exprs(*aggs, **named_aggs)
+        output_names = []
         for expr in exprs:
             if expr._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in group_by.agg.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
-                raise ValueError(msg)
+                raise ValueError("Output names must be specified for aggregation")
             output_names.extend(expr._output_names)
-
         return agg_pandas(
             self._grouped,
             exprs,
             self._keys,
             output_names,
             self._from_dataframe,
-            implementation,
+            "pandas",
         )
 
     def _from_dataframe(self, df: PandasDataFrame) -> PandasDataFrame:
-        from narwhals._pandas_like.dataframe import PandasDataFrame
-
-        return PandasDataFrame(
-            df,
-            implementation=self._df._implementation,
-        )
+        return self._df._from_dataframe(df)
 
     def __iter__(self) -> Iterator[tuple[Any, PandasDataFrame]]:
-        return self._grouped.__iter__()  # type: ignore[no-any-return]
+        for group_key, group_df in self._grouped:
+            if isinstance(group_key, tuple):
+                group_key = list(group_key)
+            else:
+                group_key = [group_key]
+            yield (group_key[0] if len(group_key) == 1 else tuple(group_key),
+                   self._from_dataframe(group_df))
 
 
 def agg_pandas(  # noqa: PLR0913
