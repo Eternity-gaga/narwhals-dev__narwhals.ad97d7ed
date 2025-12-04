@@ -203,13 +203,6 @@ def reuse_series_implementation(
     def func(df: PandasDataFrame) -> list[PandasSeries]:
         out: list[PandasSeries] = []
         for column in expr._call(df):
-            _out = getattr(column, attr)(
-                *[maybe_evaluate_expr(df, arg) for arg in args],
-                **{
-                    arg_name: maybe_evaluate_expr(df, arg_value)
-                    for arg_name, arg_value in kwargs.items()
-                },
-            )
             if returns_scalar:
                 out.append(plx._create_series_from_scalar(_out, column))
             else:
