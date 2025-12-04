@@ -36,6 +36,11 @@ class BaseFrame:
         return self._dataframe.__len__()
 
     def __native_namespace__(self) -> Any:
+        """Return the native namespace/module of the underlying dataframe.
+    
+        For Polars dataframes, returns the Polars module. For other dataframe types,
+        returns their native namespace (e.g. pandas, modin.pandas, cudf).
+        """
         if self._is_polars:
             return get_polars()
         return self._dataframe.__native_namespace__()
