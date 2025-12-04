@@ -158,15 +158,15 @@ def agg_pandas(  # noqa: PLR0913
             out_group, index=out_names, name="", implementation=implementation
         )
 
-    if implementation == "pandas":
+    if implementation == "pandas":  # pragma: no cover
+        result_complex = grouped.apply(func)
+    else:
         pd = get_pandas()
 
-        if parse_version(pd.__version__) < parse_version("2.2.0"):  # pragma: no cover
-            result_complex = grouped.apply(func)
-        else:
+        if parse_version(pd.__version__) < parse_version("2.2.0"):
             result_complex = grouped.apply(func, include_groups=False)
-    else:  # pragma: no cover
-        result_complex = grouped.apply(func)
+        else:  # pragma: no cover
+            result_complex = grouped.apply(func)
 
     result = result_complex.reset_index()
     return from_dataframe(result.loc[:, output_names])
