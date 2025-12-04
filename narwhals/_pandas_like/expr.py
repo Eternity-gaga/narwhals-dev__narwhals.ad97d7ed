@@ -248,11 +248,6 @@ class PandasExpr:
     def over(self, keys: list[str]) -> Self:
         def func(df: PandasDataFrame) -> list[PandasSeries]:
             if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
-                )
                 raise ValueError(msg)
             tmp = df.group_by(keys).agg(self)
             tmp = df.select(keys).join(tmp, how="left", left_on=keys, right_on=keys)
@@ -302,6 +297,7 @@ class PandasExprStringNamespace:
         self._expr = expr
 
     def ends_with(self, suffix: str) -> PandasExpr:
+        """Check if each string in the series ends with the given suffix."""
         return reuse_series_namespace_implementation(
             self._expr,
             "str",
