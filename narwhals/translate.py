@@ -46,11 +46,8 @@ def to_native(
         )
 
     if strict:  # pragma: no cover (todo)
-        msg = (
-            f"Expected Narwhals object, got {type(narwhals_object)}."  # pragma: no cover
-        )
         raise TypeError(msg)  # pragma: no cover
-    return narwhals_object  # pragma: no cover (todo)
+    return narwhals_object
 
 
 @overload
