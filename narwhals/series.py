@@ -1130,7 +1130,7 @@ class Series:
     def __lt__(self, other: Any) -> Series:  # pragma: no cover (todo)
         return self._from_series(self._series.__lt__(self._extract_native(other)))
 
-    def __le__(self, other: Any) -> Series:  # pragma: no cover (todo)
+    def __le__(self, other: Any) -> Series:
         return self._from_series(self._series.__le__(self._extract_native(other)))
 
     def __and__(self, other: Any) -> Series:  # pragma: no cover (todo)
