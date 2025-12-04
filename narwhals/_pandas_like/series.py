@@ -549,9 +549,10 @@ class PandasSeriesDateTimeNamespace:
             self._series._series.dt.second,
         )
 
-    def millisecond(self) -> PandasSeries:
+    def millisecond(self) ->PandasSeries:
+        """TODO: Implement this function"""
         return self._series._from_series(
-            self._series._series.dt.microsecond // 1000,
+            (self._series._series.dt.microsecond // 1000),
         )
 
     def microsecond(self) -> PandasSeries:
