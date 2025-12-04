@@ -72,7 +72,7 @@ class Series:
         return self._series.__narwhals_namespace__()
 
     @property
-    def shape(self) -> tuple[int]:
+    def shape(self) ->tuple[int]:
         """
         Get the shape of the Series.
 
@@ -97,7 +97,7 @@ class Series:
             >>> func(s_pl)
             (3,)
         """
-        return self._series.shape  # type: ignore[no-any-return]
+        return (len(self._series),)
 
     def _extract_native(self, arg: Any) -> Any:
         from narwhals.series import Series
