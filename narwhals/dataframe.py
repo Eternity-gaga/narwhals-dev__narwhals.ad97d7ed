@@ -1516,11 +1516,11 @@ class LazyFrame(BaseFrame):
             self._dataframe = PandasDataFrame(df, implementation="modin")
         elif (cudf := get_cudf()) is not None and isinstance(
             df, cudf.DataFrame
-        ):  # pragma: no cover
-            self._dataframe = PandasDataFrame(df, implementation="cudf")
-        else:
+        ):
             msg = f"Expected pandas-like dataframe, Polars dataframe, or Polars lazyframe, got: {type(df)}"
             raise TypeError(msg)
+        else:  # pragma: no cover
+            self._dataframe = PandasDataFrame(df, implementation="cudf")
 
     def __repr__(self) -> str:  # pragma: no cover
         header = " Narwhals LazyFrame                            "
