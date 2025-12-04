@@ -109,7 +109,8 @@ class PandasNamespace:
         )
 
     # --- reduction ---
-    def sum(self, *column_names: str) -> PandasExpr:
+    def sum(self, *column_names: str) ->PandasExpr:
+        """TODO: Implement this function"""
         return PandasExpr.from_column_names(
             *column_names, implementation=self._implementation
         ).sum()
