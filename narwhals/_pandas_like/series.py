@@ -157,10 +157,10 @@ class PandasSeries:
             res = ser.gt(lower_bound) & ser.le(upper_bound)
         elif closed == "none":
             res = ser.gt(lower_bound) & ser.lt(upper_bound)
-        elif closed == "both":
-            res = ser.ge(lower_bound) & ser.le(upper_bound)
-        else:  # pragma: no cover
+        elif closed == "both":  # pragma: no cover
             raise AssertionError
+        else:
+            res = ser.ge(lower_bound) & ser.le(upper_bound)
         return self._from_series(res)
 
     def is_in(self, other: Any) -> PandasSeries:
