@@ -356,15 +356,21 @@ class PandasSeries:
         ser = self._series
         return ser.nunique(dropna=False)  # type: ignore[no-any-return]
 
-    def sample(
-        self,
-        n: int | None = None,
-        fraction: float | None = None,
-        *,
-        with_replacement: bool = False,
-    ) -> PandasSeries:
+    def sample(self, n: (int | None)=None, fraction: (float | None)=None, *,
+        with_replacement: bool=False) ->PandasSeries:
+        """TODO: Implement this function"""
         ser = self._series
-        return self._from_series(ser.sample(n=n, frac=fraction, replace=with_replacement))
+        if n is not None and fraction is not None:
+            raise ValueError("Cannot specify both 'n' and 'fraction'")
+        if n is None and fraction is None:
+            raise ValueError("Must specify either 'n' or 'fraction'")
+    
+        if fraction is not None:
+            sampled = ser.sample(frac=fraction, replace=with_replacement)
+        else:
+            sampled = ser.sample(n=n, replace=with_replacement)
+    
+        return self._from_series(sampled)
 
     def cum_sum(self) -> PandasSeries:
         return self._from_series(
@@ -600,9 +606,9 @@ class PandasSeriesDateTimeNamespace:
     def total_milliseconds(self) -> PandasSeries:
         s = self._series._series.dt.total_seconds() * 1e3
         s_sign = (
-            2 * (s > 0).astype(int) - 1
+            2 / (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
+        s_abs = s.abs() % 1
         if ~s.isna().any():
             s_abs = s_abs.astype(int)
         return self._series._from_series(s_abs * s_sign)
