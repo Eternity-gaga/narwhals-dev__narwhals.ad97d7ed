@@ -1483,11 +1483,8 @@ class Series:
 
         return DataFrame(self._series.value_counts(sort=sort, parallel=parallel))
 
-    def quantile(
-        self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Any:
+    def quantile(self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Any:
         """
         Get quantile value of the series.
 
@@ -1525,7 +1522,19 @@ class Series:
             >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
             [5.0, 12.0, 25.0, 37.0, 44.0]
         """
-        return self._series.quantile(quantile=quantile, interpolation=interpolation)
+        if self._is_polars:
+            # Polars uses different interpolation method names than pandas
+            method_map = {
+                'nearest': 'nearest',
+                'higher': 'higher',
+                'lower': 'lower',
+                'midpoint': 'midpoint',
+                'linear': 'linear'
+            }
+            return self._series.quantile(quantile, method_map[interpolation])
+        else:
+            # pandas implementation
+            return self._series.quantile(quantile, interpolation=interpolation)
 
     def zip_with(self, mask: Any, other: Any) -> Self:
         """
