@@ -131,22 +131,23 @@ def parse_into_expr(implementation: str, into_expr: IntoPandasExpr) -> PandasExp
     raise AssertionError(msg)
 
 
-def create_native_series(
-    iterable: Any,
-    implementation: str,
-    index: Any = None,
-) -> PandasSeries:
+def create_native_series(iterable: Any, implementation: str, index: Any=None
+    ) ->PandasSeries:
+    """Create a native Series from an iterable using the specified implementation."""
     from narwhals._pandas_like.series import PandasSeries
 
     if implementation == "pandas":
         pd = get_pandas()
-        series = pd.Series(iterable, index=index, name="")
-    elif implementation == "modin":
-        mpd = get_modin()
-        series = mpd.Series(iterable, index=index, name="")
+        series = pd.Series(iterable, index=index, copy=False)
     elif implementation == "cudf":
         cudf = get_cudf()
-        series = cudf.Series(iterable, index=index, name="")
+        series = cudf.Series(iterable, index=index)
+    elif implementation == "modin":
+        mpd = get_modin()
+        series = mpd.Series(iterable, index=index)
+    else:
+        msg = f"Unknown implementation: {implementation}"
+        raise TypeError(msg)
     return PandasSeries(series, implementation=implementation)
 
 
