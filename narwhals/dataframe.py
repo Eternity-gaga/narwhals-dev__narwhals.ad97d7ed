@@ -2133,8 +2133,8 @@ class LazyFrame(BaseFrame):
         """
         return super().unique(subset)
 
-    def filter(self, *predicates: IntoExpr | Iterable[IntoExpr]) -> Self:
-        r"""
+    def filter(self, *predicates: (IntoExpr | Iterable[IntoExpr])) ->Self:
+        """
         Filter the rows in the LazyFrame based on a predicate expression.
 
         The original order of the remaining rows is preserved.
@@ -2231,7 +2231,10 @@ class LazyFrame(BaseFrame):
             │ 3   ┆ 8   ┆ c   │
             └─────┴─────┴─────┘
         """
-        return super().filter(*predicates)
+        predicates, _ = self._flatten_and_extract(*predicates)
+        return self._from_dataframe(
+            self._dataframe.filter(*predicates),
+        )
 
     def group_by(self, *keys: str | Iterable[str]) -> LazyGroupBy:
         r"""
