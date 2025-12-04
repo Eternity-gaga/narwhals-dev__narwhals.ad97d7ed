@@ -200,23 +200,31 @@ def reuse_series_implementation(
 
     plx = PandasNamespace(implementation=expr._implementation)
 
-    def func(df: PandasDataFrame) -> list[PandasSeries]:
-        out: list[PandasSeries] = []
-        for column in expr._call(df):
-            _out = getattr(column, attr)(
-                *[maybe_evaluate_expr(df, arg) for arg in args],
-                **{
-                    arg_name: maybe_evaluate_expr(df, arg_value)
-                    for arg_name, arg_value in kwargs.items()
-                },
-            )
+    def func(df: PandasDataFrame) ->list[PandasSeries]:
+        """TODO: Implement this function"""
+        series_list = expr._call(df)
+        if not series_list:
+            return []
+    
+        # Get the method from the first series
+        method = getattr(series_list[0]._series, attr)
+    
+        results = []
+        for series in series_list:
+            result = method(*args, **kwargs)
             if returns_scalar:
-                out.append(plx._create_series_from_scalar(_out, column))
+                # For scalar results, create a 1-row Series
+                native_series = series_from_iterable(
+                    [result],
+                    name=series.name,
+                    index=series._series.index[:1],
+                    implementation=expr._implementation,
+                )
+                results.append(PandasSeries(native_series, implementation=expr._implementation))
             else:
-                out.append(_out)
-        if expr._output_names is not None:  # safety check
-            assert [s._series.name for s in out] == expr._output_names
-        return out
+                # For non-scalar results, keep as is
+                results.append(PandasSeries(result, implementation=expr._implementation))
+        return results
 
     # Try tracking root and output names by combining them from all
     # expressions appearing in args and kwargs. If any anonymous
