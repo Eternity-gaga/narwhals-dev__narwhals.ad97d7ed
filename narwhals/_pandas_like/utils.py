@@ -232,9 +232,6 @@ def reuse_series_implementation(
                 root_names = None
                 output_names = None
                 break
-        elif root_names is None:
-            output_names = None
-            break
 
     assert (output_names is None and root_names is None) or (
         output_names is not None and root_names is not None
