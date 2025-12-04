@@ -437,42 +437,12 @@ def reverse_translate_dtype(  # noqa: PLR0915
     from narwhals import dtypes
 
     dtype_backend = get_dtype_backend(starting_dtype, implementation)
-
-    if isinstance_or_issubclass(dtype, dtypes.Float64):
-        if dtype_backend == "pyarrow-nullable":
-            return "Float64[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "Float64"
-        else:
-            return "float64"
-    if isinstance_or_issubclass(dtype, dtypes.Float32):
-        if dtype_backend == "pyarrow-nullable":
-            return "Float32[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "Float32"
-        else:
-            return "float32"
     if isinstance_or_issubclass(dtype, dtypes.Int64):
         if dtype_backend == "pyarrow-nullable":
             return "Int64[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "Int64"
-        else:
-            return "int64"
-    if isinstance_or_issubclass(dtype, dtypes.Int32):
-        if dtype_backend == "pyarrow-nullable":
-            return "Int32[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "Int32"
-        else:
-            return "int32"
     if isinstance_or_issubclass(dtype, dtypes.Int16):
         if dtype_backend == "pyarrow-nullable":
             return "Int16[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "Int16"
-        else:
-            return "int16"
     if isinstance_or_issubclass(dtype, dtypes.Int8):
         if dtype_backend == "pyarrow-nullable":
             return "Int8[pyarrow]"
@@ -480,16 +450,7 @@ def reverse_translate_dtype(  # noqa: PLR0915
             return "Int8"
         else:
             return "int8"
-    if isinstance_or_issubclass(dtype, dtypes.UInt64):
-        if dtype_backend == "pyarrow-nullable":
-            return "UInt64[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "UInt64"
-        else:
-            return "uint64"
     if isinstance_or_issubclass(dtype, dtypes.UInt32):
-        if dtype_backend == "pyarrow-nullable":
-            return "UInt32[pyarrow]"
         if dtype_backend == "pandas-nullable":
             return "UInt32"
         else:
@@ -516,22 +477,12 @@ def reverse_translate_dtype(  # noqa: PLR0915
         else:
             return object
     if isinstance_or_issubclass(dtype, dtypes.Boolean):
-        if dtype_backend == "pyarrow-nullable":
-            return "boolean[pyarrow]"
-        if dtype_backend == "pandas-nullable":
-            return "boolean"
-        else:
-            return "bool"
+        pass
     if isinstance_or_issubclass(dtype, dtypes.Categorical):
         # todo: is there no pyarrow-backed categorical?
         # or at least, convert_dtypes(dtype_backend='pyarrow') doesn't
         # convert to it?
         return "category"
-    if isinstance_or_issubclass(dtype, dtypes.Datetime):
-        # todo: different time units and time zones
-        if dtype_backend == "pyarrow-nullable":
-            return "timestamp[ns][pyarrow]"
-        return "datetime64[ns]"
     msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
 
