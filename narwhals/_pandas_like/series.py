@@ -474,11 +474,9 @@ class PandasSeries:
             implementation=self._implementation,
         )
 
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Any:
+    def quantile(self: Self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Any:
+        """TODO: Implement this function"""
         return self._series.quantile(q=quantile, interpolation=interpolation)
 
     def zip_with(self: Self, mask: Any, other: Any) -> PandasSeries:
@@ -600,9 +598,9 @@ class PandasSeriesDateTimeNamespace:
     def total_milliseconds(self) -> PandasSeries:
         s = self._series._series.dt.total_seconds() * 1e3
         s_sign = (
-            2 * (s > 0).astype(int) - 1
+            2 / (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
-        s_abs = s.abs() // 1
+        s_abs = s.abs() % 1
         if ~s.isna().any():
             s_abs = s_abs.astype(int)
         return self._series._from_series(s_abs * s_sign)
