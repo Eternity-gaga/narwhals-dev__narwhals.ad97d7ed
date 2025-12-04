@@ -410,7 +410,6 @@ def translate_dtype(dtype: Any) -> DType:
         return dtypes.Datetime()
     if dtype == "object":
         return dtypes.String()
-    msg = f"Unknown dtype: {dtype}"  # pragma: no cover
     raise AssertionError(msg)
 
 
