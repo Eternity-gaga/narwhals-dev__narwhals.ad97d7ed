@@ -47,13 +47,6 @@ def validate_column_comparand(index: Any, other: Any) -> Any:
         other = other[0]
     if isinstance(other, PandasDataFrame):
         return NotImplemented
-    if isinstance(other, PandasSeries):
-        if other.len() == 1:
-            # broadcast
-            return other.item()
-        if other._series.index is not index and not (other._series.index == index).all():
-            return other._series.set_axis(index, axis=0)
-        return other._series
     return other
 
 
