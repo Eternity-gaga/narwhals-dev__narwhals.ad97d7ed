@@ -474,11 +474,9 @@ class PandasSeries:
             implementation=self._implementation,
         )
 
-    def quantile(
-        self: Self,
-        quantile: float,
-        interpolation: Literal["nearest", "higher", "lower", "midpoint", "linear"],
-    ) -> Any:
+    def quantile(self: Self, quantile: float, interpolation: Literal['nearest',
+        'higher', 'lower', 'midpoint', 'linear']) ->Any:
+        """TODO: Implement this function"""
         return self._series.quantile(q=quantile, interpolation=interpolation)
 
     def zip_with(self: Self, mask: Any, other: Any) -> PandasSeries:
