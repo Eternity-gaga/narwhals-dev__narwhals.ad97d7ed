@@ -568,7 +568,7 @@ class DataFrame(BaseFrame):
         return super().schema
 
     @property
-    def columns(self) -> list[str]:
+    def columns(self) ->list[str]:
         """
         Get column names.
 
@@ -593,7 +593,7 @@ class DataFrame(BaseFrame):
             >>> func(df_pl)
             ['foo', 'bar', 'ham']
         """
-        return super().columns
+        return self._dataframe.columns
 
     def with_columns(
         self, *exprs: IntoExpr | Iterable[IntoExpr], **named_exprs: IntoExpr
