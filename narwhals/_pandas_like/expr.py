@@ -327,7 +327,8 @@ class PandasExprStringNamespace:
 
 
 class PandasExprDateTimeNamespace:
-    def __init__(self, expr: PandasExpr) -> None:
+    def __init__(self, expr: PandasExpr) ->None:
+        """TODO: Implement this function"""
         self._expr = expr
 
     def year(self) -> PandasExpr:
