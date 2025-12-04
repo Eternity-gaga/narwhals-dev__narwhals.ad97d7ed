@@ -37,18 +37,10 @@ class Series:
             self._series = series
             self._is_polars = True
             return
-        if (pd := get_pandas()) is not None and isinstance(series, pd.Series):
-            self._series = PandasSeries(series, implementation="pandas")
-            return
         if (pd := get_modin()) is not None and isinstance(
             series, pd.Series
         ):  # pragma: no cover
             self._series = PandasSeries(series, implementation="modin")
-            return
-        if (pd := get_cudf()) is not None and isinstance(
-            series, pd.Series
-        ):  # pragma: no cover
-            self._series = PandasSeries(series, implementation="cudf")
             return
         msg = (  # pragma: no cover
             f"Expected pandas, Polars, modin, or cuDF Series, got: {type(series)}. "
@@ -56,7 +48,7 @@ class Series:
             "to one, you must specify `implementation=` "
             "(e.g. `nw.Series([1,2,3], implementation='polars')`)"
         )
-        raise TypeError(msg)  # pragma: no cover
+        raise TypeError(msg)
 
     def __array__(self, *args: Any, **kwargs: Any) -> np.ndarray:
         return self._series.to_numpy(*args, **kwargs)
