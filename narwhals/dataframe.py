@@ -1034,8 +1034,8 @@ class DataFrame(BaseFrame):
         """
         return super().filter(*predicates)
 
-    def group_by(self, *keys: str | Iterable[str]) -> GroupBy:
-        r"""
+    def group_by(self, *keys: (str | Iterable[str])) -> GroupBy:
+        """
         Start a group by operation.
 
         Arguments:
@@ -1103,7 +1103,6 @@ class DataFrame(BaseFrame):
             └─────┴─────┴─────┘
         """
         from narwhals.group_by import GroupBy
-
         return GroupBy(self, *keys)
 
     def sort(
