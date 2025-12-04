@@ -496,7 +496,7 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).max())
 
-    def n_unique(self) -> Expr:
+    def n_unique(self) ->Expr:
         """
          Returns count of unique values
 
