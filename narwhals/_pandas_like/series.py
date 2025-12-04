@@ -608,7 +608,6 @@ class PandasSeriesDateTimeNamespace:
         return self._series._from_series(s_abs * s_sign)
 
     def total_microseconds(self) -> PandasSeries:
-        s = self._series._series.dt.total_seconds() * 1e6
         s_sign = (
             2 * (s > 0).astype(int) - 1
         )  # this calculates the sign of each series element
