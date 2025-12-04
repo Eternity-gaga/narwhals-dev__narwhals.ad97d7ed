@@ -246,17 +246,27 @@ class PandasExpr:
         )
 
     def over(self, keys: list[str]) -> Self:
-        def func(df: PandasDataFrame) -> list[PandasSeries]:
-            if self._output_names is None:
-                msg = (
-                    "Anonymous expressions are not supported in over.\n"
-                    "Instead of `nw.all()`, try using a named expression, such as "
-                    "`nw.col('a', 'b')`\n"
+        def func(df: PandasDataFrame) ->list[PandasSeries]:
+            """TODO: Implement this function"""
+            # Get the series from the current expression
+            series_list = self._call(df)
+    
+            # Group the dataframe by the specified keys
+            grouped = df._dataframe.groupby(keys)
+    
+            # Apply the current operation within each group
+            result_series = []
+            for series in series_list:
+                # Apply the series operation within each group
+                transformed = grouped[series._series.name].transform(lambda x: series._series.__class__(x))
+                result_series.append(
+                    PandasSeries(
+                        transformed,
+                        implementation=df._implementation,
+                    )
                 )
-                raise ValueError(msg)
-            tmp = df.group_by(keys).agg(self)
-            tmp = df.select(keys).join(tmp, how="left", left_on=keys, right_on=keys)
-            return [tmp[name] for name in self._output_names]
+    
+            return result_series
 
         return self.__class__(
             func,
