@@ -1577,7 +1577,40 @@ class Series:
         )
 
     @property
-    def str(self) -> SeriesStringNamespace:
+    def str(self) ->SeriesStringNamespace:
+        """Return an object that provides string-specific operations on the Series.
+
+        Examples:
+            >>> import pandas as pd
+            >>> import polars as pl
+            >>> import narwhals as nw
+            >>> s = ['foo', 'bar', 'baz']
+            >>> s_pd = pd.Series(s)
+            >>> s_pl = pl.Series(s)
+
+            We define a library agnostic function:
+
+            >>> def func(s_any):
+            ...     s = nw.from_native(s_any, series_only=True)
+            ...     s = s.str.head(2)
+            ...     return nw.to_native(s)
+
+            We can then pass either pandas or Polars to `func`:
+
+            >>> func(s_pd)
+            0    fo
+            1    ba
+            2    ba
+            dtype: object
+            >>> func(s_pl)  # doctest: +NORMALIZE_WHITESPACE
+            shape: (3,)
+            Series: '' [str]
+            [
+               "fo"
+               "ba"
+               "ba"
+            ]
+        """
         return SeriesStringNamespace(self)
 
     @property
