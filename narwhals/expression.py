@@ -1163,7 +1163,7 @@ class Expr:
             )
         )
 
-    def over(self, *keys: str | Iterable[str]) -> Expr:
+    def over(self, *keys: (str | Iterable[str])) ->Expr:
         """
         Compute expressions over the given groups.
 
@@ -1208,7 +1208,9 @@ class Expr:
             │ 3   ┆ 2   ┆ 3               │
             └─────┴─────┴─────────────────┘
         """
-        return self.__class__(lambda plx: self._call(plx).over(flatten(keys)))
+        return self.__class__(
+            lambda plx: self._call(plx).over(*flatten(keys))
+        )
 
     def is_duplicated(self) -> Expr:
         r"""
