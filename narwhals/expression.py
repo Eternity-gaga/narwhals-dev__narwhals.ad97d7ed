@@ -351,7 +351,7 @@ class Expr:
         """
         return self.__class__(lambda plx: self._call(plx).mean())
 
-    def std(self, *, ddof: int = 1) -> Expr:
+    def std(self, *, ddof: int=1) ->Expr:
         """
         Get standard deviation.
 
