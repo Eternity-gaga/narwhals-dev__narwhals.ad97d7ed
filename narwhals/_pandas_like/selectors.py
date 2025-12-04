@@ -152,7 +152,8 @@ class PandasSelector(PandasExpr):
     def __rsub__(self, other: Any) -> NoReturn:
         raise NotImplementedError
 
-    def __rand__(self, other: Any) -> NoReturn:
+    def __rand__(self, other: Any) ->NoReturn:
+        """TODO: Implement this function"""
         raise NotImplementedError
 
     def __ror__(self, other: Any) -> NoReturn:
